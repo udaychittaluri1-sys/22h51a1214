@@ -1,14 +1,3 @@
-"""
-============================================
-Central Conftest - Pytest Fixtures
-============================================
-Main fixture file providing:
-- WebDriver setup/teardown with screenshot on failure
-- API client with authenticated session
-- Test user creation and cleanup
-- Allure environment info
-"""
-
 import os
 import pytest
 import allure
@@ -25,19 +14,8 @@ from utils.config_reader import get_test_user
 logger = get_logger(__name__)
 
 
-# ============================================
-# WEBDRIVER FIXTURES
-# ============================================
-
 @pytest.fixture(scope="function")
 def driver(request):
-    """
-    Creates a WebDriver instance for each test function.
-    Captures screenshot on failure and quits browser after test.
-
-    Yields:
-        WebDriver: Browser driver instance.
-    """
     logger.info("=" * 60)
     logger.info(f"STARTING TEST: {request.node.name}")
     logger.info("=" * 60)
@@ -46,7 +24,6 @@ def driver(request):
 
     yield _driver
 
-    # Post-test: capture screenshot if test failed
     if hasattr(request.node, "rep_call") and request.node.rep_call and request.node.rep_call.failed:
         logger.error(f"TEST FAILED: {request.node.name}")
         capture_screenshot(_driver, request.node.name)
@@ -57,59 +34,28 @@ def driver(request):
 
 @pytest.hookimpl(tryfirst=True, hookwrapper=True)
 def pytest_runtest_makereport(item, call):
-    """Hook to capture test result for screenshot-on-failure logic."""
     import pluggy
     outcome = yield
     rep = outcome.get_result()
     setattr(item, f"rep_{rep.when}", rep)
 
 
-# ============================================
-# API CLIENT FIXTURES
-# ============================================
-
 @pytest.fixture(scope="function")
 def api_client():
-    """
-    Creates a fresh API client for each test.
-
-    Yields:
-        APIClient: Unauthenticated API client.
-    """
     client = create_api_client()
     yield client
 
 
 @pytest.fixture(scope="function")
 def authenticated_api(api_client):
-    """
-    Creates an API client with an authenticated test user.
-    Registers a new user, logs in, and cleans up after test.
-
-    Yields:
-        tuple: (APIClient, user_details_dict)
-    """
     user_info = setup_test_user(api_client)
     yield api_client, user_info
 
-    # Cleanup: delete the test user account
     cleanup_test_user(api_client)
 
 
-# ============================================
-# UI + API COMBINED FIXTURES
-# ============================================
-
 @pytest.fixture(scope="function")
 def logged_in_ui(driver):
-    """
-    Provides a WebDriver logged into the Notes app.
-    Creates a test user via API, then logs in via UI.
-
-    Yields:
-        tuple: (driver, LoginPage, NotesPage, user_info, api_client)
-    """
-    # Create user via API
     api = APIClient()
     email = generate_random_email("ui_test")
     user_config = get_test_user()
@@ -119,7 +65,6 @@ def logged_in_ui(driver):
     api.register_user(name, email, password)
     api.login(email, password)
 
-    # Login via UI
     login_page = LoginPage(driver)
     login_page.full_login(email, password)
 
@@ -128,7 +73,6 @@ def logged_in_ui(driver):
 
     yield driver, login_page, notes_page, user_info, api
 
-    # Cleanup
     try:
         cleanup_test_user(api)
     except Exception as e:
@@ -137,13 +81,6 @@ def logged_in_ui(driver):
 
 @pytest.fixture(scope="function")
 def e2e_setup(driver):
-    """
-    Full E2E fixture: API client + logged-in browser session.
-    Used for hybrid UI-API tests.
-
-    Yields:
-        dict with keys: driver, api, login_page, notes_page, user_info
-    """
     api = APIClient()
     email = generate_random_email("e2e_test")
     user_config = get_test_user()

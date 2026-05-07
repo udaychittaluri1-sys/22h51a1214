@@ -1,11 +1,3 @@
-"""
-============================================
-Register Page Object
-============================================
-Page Object for the Notes Application Registration page.
-URL: https://practice.expandtesting.com/notes/app/register
-"""
-
 import allure
 from selenium.webdriver.common.by import By
 from pages.base_page import BasePage
@@ -15,9 +7,7 @@ logger = get_logger(__name__)
 
 
 class RegisterPage(BasePage):
-    """Page Object for user registration."""
 
-    # Locators
     NAME_INPUT = (By.XPATH, "//input[@name='name' or @data-testid='register-name']")
     EMAIL_INPUT = (By.XPATH, "//input[@type='email' or @data-testid='register-email']")
     PASSWORD_INPUT = (By.XPATH, "(//input[@type='password'])[1]")

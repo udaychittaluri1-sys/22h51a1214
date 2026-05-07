@@ -1,23 +1,13 @@
-"""
-============================================
-Environment Configuration Module
-============================================
-Handles environment-specific settings (dev, staging, prod).
-Allows dynamic switching between environments via CLI or env vars.
-"""
-
 import os
 from enum import Enum
 
 
 class Environment(Enum):
-    """Supported test environments."""
     DEV = "dev"
     STAGING = "staging"
     PRODUCTION = "production"
 
 
-# --- Environment-specific URL mappings ---
 ENV_CONFIG = {
     Environment.DEV: {
         "base_url": "https://practice.expandtesting.com/notes/app",
@@ -34,14 +24,7 @@ ENV_CONFIG = {
 }
 
 
-def get_environment() -> Environment:
-    """
-    Determines the current test environment.
-    Priority: CLI arg > Environment variable > Default (DEV).
-
-    Returns:
-        Environment: The active environment enum value.
-    """
+def get_environment():
     env_name = os.getenv("TEST_ENV", "dev").lower()
     try:
         return Environment(env_name)
@@ -50,12 +33,6 @@ def get_environment() -> Environment:
         return Environment.DEV
 
 
-def get_env_config() -> dict:
-    """
-    Returns the configuration dictionary for the active environment.
-
-    Returns:
-        dict: URL and settings for the current environment.
-    """
+def get_env_config():
     env = get_environment()
     return ENV_CONFIG[env]

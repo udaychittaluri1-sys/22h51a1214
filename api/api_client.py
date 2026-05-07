@@ -1,15 +1,3 @@
-"""
-============================================
-API Client Module
-============================================
-Centralized HTTP client for the Notes API.
-Uses the requests library with:
-- Token-based authentication (x-auth-token)
-- Response time measurement
-- Allure reporting integration
-- Retry logic for resilience
-"""
-
 import os
 import time
 import allure
@@ -24,18 +12,8 @@ logger = get_logger(__name__)
 
 
 class APIClient:
-    """
-    HTTP client for the Notes REST API.
-    Handles authentication, request building, and response validation.
-    """
 
-    def __init__(self, base_url: str = None):
-        """
-        Initialize API client.
-
-        Args:
-            base_url (str, optional): API base URL override.
-        """
+    def __init__(self, base_url=None):
         app_config = get_app_config()
         self.base_url = base_url or app_config.get(
             "api_base_url",
@@ -58,19 +36,16 @@ class APIClient:
             f"API Client initialized: {self.base_url} | verify_ssl={self.verify_ssl}"
         )
 
-    def _get_url(self, endpoint: str) -> str:
-        """Builds full URL from endpoint path."""
+    def _get_url(self, endpoint):
         return f"{self.base_url}{endpoint}"
 
-    def _get_headers(self) -> dict:
-        """Returns request headers with auth token if available."""
+    def _get_headers(self):
         headers = {"Content-Type": "application/x-www-form-urlencoded"}
         if self.token:
             headers["x-auth-token"] = self.token
         return headers
 
-    def _log_response(self, response, method: str, endpoint: str):
-        """Logs response details and attaches to Allure."""
+    def _log_response(self, response, method, endpoint):
         elapsed = response.elapsed.total_seconds()
         logger.info(
             f"API {method} {endpoint} -> "
@@ -85,23 +60,8 @@ class APIClient:
             attachment_type=allure.attachment_type.TEXT,
         )
 
-    # ============================================
-    # USER ENDPOINTS
-    # ============================================
-
     @allure.step("API: Register user - {email}")
-    def register_user(self, name: str, email: str, password: str):
-        """
-        Registers a new user account.
-
-        Args:
-            name: User's display name.
-            email: User's email address.
-            password: User's password.
-
-        Returns:
-            requests.Response: API response object.
-        """
+    def register_user(self, name, email, password):
         data = {"name": name, "email": email, "password": password}
         response = self.session.post(
             self._get_url(Endpoints.REGISTER),
@@ -112,17 +72,7 @@ class APIClient:
         return response
 
     @allure.step("API: Login user - {email}")
-    def login(self, email: str, password: str):
-        """
-        Authenticates a user and stores the auth token.
-
-        Args:
-            email: User's email.
-            password: User's password.
-
-        Returns:
-            requests.Response: API response object.
-        """
+    def login(self, email, password):
         data = {"email": email, "password": password}
         response = self.session.post(
             self._get_url(Endpoints.LOGIN),
@@ -131,7 +81,6 @@ class APIClient:
         )
         self._log_response(response, "POST", Endpoints.LOGIN)
 
-        # Extract and store token on successful login
         if response.status_code == 200:
             resp_json = response.json()
             self.token = resp_json.get("data", {}).get("token", "")
@@ -144,7 +93,6 @@ class APIClient:
 
     @allure.step("API: Get user profile")
     def get_profile(self):
-        """Retrieves the authenticated user's profile."""
         response = self.session.get(
             self._get_url(Endpoints.PROFILE),
             headers=self._get_headers(),
@@ -155,7 +103,6 @@ class APIClient:
 
     @allure.step("API: Logout user")
     def logout(self):
-        """Logs out the current user and invalidates the token."""
         response = self.session.delete(
             self._get_url(Endpoints.LOGOUT),
             headers=self._get_headers(),
@@ -168,7 +115,6 @@ class APIClient:
 
     @allure.step("API: Delete user account")
     def delete_account(self):
-        """Deletes the authenticated user's account."""
         response = self.session.delete(
             self._get_url(Endpoints.DELETE_ACCOUNT),
             headers=self._get_headers(),
@@ -177,23 +123,8 @@ class APIClient:
         self._log_response(response, "DELETE", Endpoints.DELETE_ACCOUNT)
         return response
 
-    # ============================================
-    # NOTE ENDPOINTS
-    # ============================================
-
     @allure.step("API: Create note - {title}")
-    def create_note(self, title: str, description: str, category: str = "Home"):
-        """
-        Creates a new note.
-
-        Args:
-            title: Note title.
-            description: Note description.
-            category: Note category (Home/Work/Personal).
-
-        Returns:
-            requests.Response: API response object.
-        """
+    def create_note(self, title, description, category="Home"):
         data = {
             "title": title,
             "description": description,
@@ -210,7 +141,6 @@ class APIClient:
 
     @allure.step("API: Get all notes")
     def get_all_notes(self):
-        """Retrieves all notes for the authenticated user."""
         response = self.session.get(
             self._get_url(Endpoints.NOTES),
             headers=self._get_headers(),
@@ -220,16 +150,7 @@ class APIClient:
         return response
 
     @allure.step("API: Get note by ID - {note_id}")
-    def get_note_by_id(self, note_id: str):
-        """
-        Retrieves a specific note by its ID.
-
-        Args:
-            note_id: The note's unique identifier.
-
-        Returns:
-            requests.Response: API response object.
-        """
+    def get_note_by_id(self, note_id):
         endpoint = Endpoints.note_by_id(note_id)
         response = self.session.get(
             self._get_url(endpoint),
@@ -240,21 +161,8 @@ class APIClient:
         return response
 
     @allure.step("API: Update note - {note_id}")
-    def update_note(self, note_id: str, title: str, description: str,
-                    completed: bool = False, category: str = "Home"):
-        """
-        Updates an existing note.
-
-        Args:
-            note_id: Note ID to update.
-            title: Updated title.
-            description: Updated description.
-            completed: Completion status.
-            category: Note category.
-
-        Returns:
-            requests.Response: API response object.
-        """
+    def update_note(self, note_id, title, description,
+                    completed=False, category="Home"):
         data = {
             "title": title,
             "description": description,
@@ -272,16 +180,7 @@ class APIClient:
         return response
 
     @allure.step("API: Delete note - {note_id}")
-    def delete_note(self, note_id: str):
-        """
-        Deletes a note by its ID.
-
-        Args:
-            note_id: Note ID to delete.
-
-        Returns:
-            requests.Response: API response object.
-        """
+    def delete_note(self, note_id):
         endpoint = Endpoints.note_by_id(note_id)
         response = self.session.delete(
             self._get_url(endpoint),
@@ -292,17 +191,7 @@ class APIClient:
         return response
 
     @allure.step("API: Toggle note completion - {note_id}")
-    def update_note_status(self, note_id: str, completed: bool):
-        """
-        Updates only the completion status of a note.
-
-        Args:
-            note_id: Note ID.
-            completed: New completion status.
-
-        Returns:
-            requests.Response: API response object.
-        """
+    def update_note_status(self, note_id, completed):
         endpoint = Endpoints.note_by_id(note_id)
         data = {"completed": str(completed).lower()}
         response = self.session.patch(
@@ -314,13 +203,8 @@ class APIClient:
         self._log_response(response, "PATCH", endpoint)
         return response
 
-    # ============================================
-    # HEALTH CHECK
-    # ============================================
-
     @allure.step("API: Health check")
     def health_check(self):
-        """Checks if the API service is healthy."""
         response = self.session.get(
             self._get_url(Endpoints.HEALTH_CHECK),
             timeout=self.timeout,

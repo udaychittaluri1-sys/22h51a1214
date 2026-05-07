@@ -1,11 +1,3 @@
-"""
-============================================
-Notes Page Object
-============================================
-Page Object for the Notes dashboard page.
-Handles note creation, viewing, deletion, and verification.
-"""
-
 import time
 import allure
 from selenium.webdriver.common.by import By
@@ -18,25 +10,17 @@ logger = get_logger(__name__)
 
 
 class NotesPage(BasePage):
-    """Page Object for the Notes dashboard after login."""
 
-    # ============================================
-    # LOCATORS
-    # ============================================
-
-    # Navigation & Header
     ADD_NOTE_BUTTON = (By.CSS_SELECTOR, "[data-testid='add-new-note']")
     LOGOUT_BUTTON = (By.CSS_SELECTOR, "[data-testid='logout']")
     HOME_LINK = (By.CSS_SELECTOR, "a[href='/notes/app']")
 
-    # Create/Edit Note Form
     NOTE_CATEGORY_SELECT = (By.CSS_SELECTOR, "[data-testid='note-category']")
     NOTE_COMPLETED_CHECKBOX = (By.CSS_SELECTOR, "[data-testid='note-completed']")
     NOTE_TITLE_INPUT = (By.CSS_SELECTOR, "[data-testid='note-title']")
     NOTE_DESCRIPTION_INPUT = (By.CSS_SELECTOR, "[data-testid='note-description']")
     CREATE_NOTE_BUTTON = (By.CSS_SELECTOR, "[data-testid='note-submit']")
 
-    # Note Cards on Dashboard
     NOTE_CARDS = (By.CSS_SELECTOR, "[data-testid='note-card']")
     NOTE_CARD_TITLE = (By.CSS_SELECTOR, "[data-testid='note-card-title']")
     NOTE_CARD_DESCRIPTION = (By.CSS_SELECTOR, "[data-testid='note-card-description']")
@@ -46,52 +30,31 @@ class NotesPage(BasePage):
     NOTE_CARD_CATEGORY = (By.CSS_SELECTOR, "[data-testid='note-card-category']")
     NOTE_COMPLETED_STATUS = (By.CSS_SELECTOR, "[data-testid='toggle-note-switch']")
 
-    # Progress Bar / No notes message
     NO_NOTES_MESSAGE = (By.XPATH, "//*[contains(text(), 'No notes') or contains(text(), 'no notes')]")
 
-    # Fallback Locators
     ADD_NOTE_FALLBACK = (By.XPATH, "//button[contains(text(), 'Add') or contains(text(), 'New') or contains(@class, 'add')]")
     TITLE_INPUT_FALLBACK = (By.XPATH, "//input[@name='title' or @placeholder='Title']")
     DESC_INPUT_FALLBACK = (By.XPATH, "//textarea[@name='description' or @placeholder='Description']")
     SUBMIT_FALLBACK = (By.XPATH, "//button[@type='submit' or contains(text(), 'Create') or contains(text(), 'Save')]")
 
-    # ============================================
-    # NAVIGATION
-    # ============================================
-
     @allure.step("Navigate to Notes dashboard")
     def navigate_to_notes(self):
-        """Opens the notes dashboard page."""
         self.navigate_to("https://practice.expandtesting.com/notes/app")
         logger.info("Navigated to Notes dashboard")
 
     @allure.step("Click Add New Note button")
     def click_add_note(self):
-        """Clicks the button to add a new note."""
         try:
             self.click(self.ADD_NOTE_BUTTON)
         except Exception:
             self.click(self.ADD_NOTE_FALLBACK)
         logger.info("Clicked Add New Note")
 
-    # ============================================
-    # NOTE CREATION
-    # ============================================
-
     @allure.step("Create note: {title}")
-    def create_note(self, title: str, description: str, category: str = "Home"):
-        """
-        Creates a new note with the given details.
-
-        Args:
-            title (str): Note title.
-            description (str): Note description.
-            category (str): Note category (Home/Work/Personal).
-        """
+    def create_note(self, title, description, category="Home"):
         self.click_add_note()
-        time.sleep(1)  # Wait for form to appear
+        time.sleep(1)
 
-        # Select category
         try:
             cat_element = self.find_element(self.NOTE_CATEGORY_SELECT)
             select = Select(cat_element)
@@ -105,39 +68,26 @@ class NotesPage(BasePage):
             except Exception:
                 logger.warning(f"Could not set category to {category}")
 
-        # Enter title
         try:
             self.type_text(self.NOTE_TITLE_INPUT, title)
         except Exception:
             self.type_text(self.TITLE_INPUT_FALLBACK, title)
 
-        # Enter description
         try:
             self.type_text(self.NOTE_DESCRIPTION_INPUT, description)
         except Exception:
             self.type_text(self.DESC_INPUT_FALLBACK, description)
 
-        # Submit
         try:
             self.click(self.CREATE_NOTE_BUTTON)
         except Exception:
             self.click(self.SUBMIT_FALLBACK)
 
         logger.info(f"Note created: '{title}' [{category}]")
-        time.sleep(2)  # Wait for note to appear in list
-
-    # ============================================
-    # NOTE VERIFICATION
-    # ============================================
+        time.sleep(2)
 
     @allure.step("Get all note titles from dashboard")
-    def get_all_note_titles(self) -> list:
-        """
-        Returns a list of all note titles visible on the dashboard.
-
-        Returns:
-            list: List of note title strings.
-        """
+    def get_all_note_titles(self):
         titles = []
         elements = self.find_elements(self.NOTE_CARD_TITLE, timeout=10)
         for el in elements:
@@ -146,40 +96,21 @@ class NotesPage(BasePage):
         return titles
 
     @allure.step("Verify note exists: {title}")
-    def is_note_displayed(self, title: str) -> bool:
-        """
-        Checks if a note with the given title is visible.
-
-        Args:
-            title (str): Note title to search for.
-
-        Returns:
-            bool: True if note is found on the dashboard.
-        """
+    def is_note_displayed(self, title):
         titles = self.get_all_note_titles()
         found = title in titles
         logger.info(f"Note '{title}' displayed: {found}")
         return found
 
     @allure.step("Get note count")
-    def get_note_count(self) -> int:
-        """Returns the number of notes on the dashboard."""
+    def get_note_count(self):
         cards = self.find_elements(self.NOTE_CARDS, timeout=10)
         count = len(cards)
         logger.info(f"Note count: {count}")
         return count
 
     @allure.step("Get note details for: {title}")
-    def get_note_details(self, title: str) -> dict:
-        """
-        Retrieves full details of a note by its title.
-
-        Args:
-            title (str): Title of the note.
-
-        Returns:
-            dict: Note details (title, description, category).
-        """
+    def get_note_details(self, title):
         cards = self.find_elements(self.NOTE_CARDS, timeout=10)
         for card in cards:
             try:
@@ -192,22 +123,8 @@ class NotesPage(BasePage):
         logger.warning(f"Note not found: {title}")
         return {}
 
-    # ============================================
-    # NOTE DELETION
-    # ============================================
-
     @allure.step("Delete note: {title}")
-    def delete_note_by_title(self, title: str) -> bool:
-        """
-        Deletes a note by its title from the dashboard.
-
-        Args:
-            title (str): Title of the note to delete.
-
-        Returns:
-            bool: True if note was found and deleted.
-        """
-        # Build a safe XPath literal for the note title
+    def delete_note_by_title(self, title):
         if "'" in title:
             title_literal = f'"{title}"'
         else:
@@ -240,13 +157,8 @@ class NotesPage(BasePage):
             logger.warning(f"Could not delete note '{title}': {exc}")
             return False
 
-    # ============================================
-    # LOGOUT
-    # ============================================
-
     @allure.step("Logout from application")
     def logout(self):
-        """Clicks the logout button/link."""
         try:
             self.click(self.LOGOUT_BUTTON)
         except Exception:

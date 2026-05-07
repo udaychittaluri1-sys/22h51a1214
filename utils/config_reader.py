@@ -1,38 +1,19 @@
-"""
-============================================
-Configuration Reader Module
-============================================
-Reads and provides access to config.yaml settings.
-Implements singleton pattern to avoid repeated file reads.
-"""
-
 import os
 import yaml
 from utils.logger import get_logger
 
 logger = get_logger(__name__)
 
-# --- Path to config file ---
 CONFIG_PATH = os.path.join(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
     "config",
     "config.yaml",
 )
 
-# --- Singleton cache ---
 _config_cache = None
 
 
-def load_config(config_path: str = None) -> dict:
-    """
-    Loads and caches the YAML configuration file.
-
-    Args:
-        config_path (str, optional): Custom path to config file.
-
-    Returns:
-        dict: Parsed configuration dictionary.
-    """
+def load_config(config_path=None):
     global _config_cache
 
     if _config_cache is not None:
@@ -51,18 +32,7 @@ def load_config(config_path: str = None) -> dict:
     return _config_cache
 
 
-def get_config_value(section: str, key: str, default=None):
-    """
-    Retrieves a specific configuration value.
-
-    Args:
-        section (str): Top-level config section (e.g., 'app', 'browser').
-        key (str): Key within the section.
-        default: Default value if key is not found.
-
-    Returns:
-        The configuration value or the default.
-    """
+def get_config_value(section, key, default=None):
     config = load_config()
     try:
         value = config[section][key]
@@ -72,21 +42,17 @@ def get_config_value(section: str, key: str, default=None):
         return default
 
 
-def get_browser_config() -> dict:
-    """Returns the browser configuration section."""
+def get_browser_config():
     return load_config().get("browser", {})
 
 
-def get_api_config() -> dict:
-    """Returns the API configuration section."""
+def get_api_config():
     return load_config().get("api", {})
 
 
-def get_app_config() -> dict:
-    """Returns the application URL configuration section."""
+def get_app_config():
     return load_config().get("app", {})
 
 
-def get_test_user() -> dict:
-    """Returns the test user credentials."""
+def get_test_user():
     return load_config().get("test_user", {})

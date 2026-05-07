@@ -1,15 +1,3 @@
-"""
-============================================
-Base Page Object
-============================================
-Foundation class for all Page Objects in the framework.
-Implements common Selenium operations with:
-- Explicit waits (WebDriverWait)
-- Self-healing locator strategy
-- Screenshot on failure
-- Allure step logging
-"""
-
 import time
 import allure
 from selenium.webdriver.common.by import By
@@ -32,23 +20,8 @@ logger = get_logger(__name__)
 
 
 class BasePage:
-    """
-    Base Page Object providing reusable Selenium operations.
-
-    All page objects inherit from this class to get:
-    - Smart element finding with waits
-    - Self-healing locators (fallback strategies)
-    - Automatic screenshot on failure
-    - Allure reporting integration
-    """
 
     def __init__(self, driver):
-        """
-        Initialize BasePage with a WebDriver instance.
-
-        Args:
-            driver: Selenium WebDriver instance.
-        """
         self.driver = driver
         self.browser_config = get_browser_config()
         self.timeout = self.browser_config.get("explicit_wait", 15)
@@ -61,25 +34,8 @@ class BasePage:
             ],
         )
 
-    # ============================================
-    # CORE ELEMENT OPERATIONS
-    # ============================================
-
     @allure.step("Finding element: {locator}")
-    def find_element(self, locator: tuple, timeout: int = None):
-        """
-        Finds a single element with explicit wait.
-
-        Args:
-            locator (tuple): Locator tuple (By.XXX, "value").
-            timeout (int, optional): Custom timeout override.
-
-        Returns:
-            WebElement: The found web element.
-
-        Raises:
-            TimeoutException: If element not found within timeout.
-        """
+    def find_element(self, locator, timeout=None):
         wait_time = timeout or self.timeout
         try:
             element = WebDriverWait(self.driver, wait_time).until(
@@ -89,7 +45,6 @@ class BasePage:
             return element
         except TimeoutException:
             logger.error(f"Element NOT found within {wait_time}s: {locator}")
-            # Attempt self-healing
             healed = self._self_heal_locator(locator)
             if healed:
                 return healed
@@ -97,17 +52,7 @@ class BasePage:
             raise
 
     @allure.step("Finding elements: {locator}")
-    def find_elements(self, locator: tuple, timeout: int = None) -> list:
-        """
-        Finds multiple elements with explicit wait.
-
-        Args:
-            locator (tuple): Locator tuple (By.XXX, "value").
-            timeout (int, optional): Custom timeout override.
-
-        Returns:
-            list: List of found web elements (may be empty).
-        """
+    def find_elements(self, locator, timeout=None):
         wait_time = timeout or self.timeout
         try:
             WebDriverWait(self.driver, wait_time).until(
@@ -120,21 +65,8 @@ class BasePage:
             logger.warning(f"No elements found for: {locator}")
             return []
 
-    # ============================================
-    # INTERACTION METHODS
-    # ============================================
-
     @allure.step("Clicking element: {locator}")
-    def click(self, locator: tuple, timeout: int = None):
-        """
-        Clicks an element after waiting for it to be clickable.
-
-        Implements retry logic for intercepted clicks.
-
-        Args:
-            locator (tuple): Locator tuple (By.XXX, "value").
-            timeout (int, optional): Custom timeout override.
-        """
+    def click(self, locator, timeout=None):
         wait_time = timeout or self.timeout
         max_retries = 3
 
@@ -164,71 +96,29 @@ class BasePage:
                 raise
 
     @allure.step("Typing '{text}' into element: {locator}")
-    def type_text(self, locator: tuple, text: str, clear_first: bool = True):
-        """
-        Types text into an input element.
-
-        Args:
-            locator (tuple): Locator tuple.
-            text (str): Text to type.
-            clear_first (bool): Whether to clear the field first.
-        """
+    def type_text(self, locator, text, clear_first=True):
         element = self.find_element(locator)
         if clear_first:
             element.clear()
-            # Double-clear using keyboard for React inputs
             element.send_keys(Keys.CONTROL, "a")
             element.send_keys(Keys.DELETE)
         element.send_keys(text)
         logger.info(f"Typed text into: {locator}")
 
     @allure.step("Getting text from element: {locator}")
-    def get_text(self, locator: tuple) -> str:
-        """
-        Gets the visible text of an element.
-
-        Args:
-            locator (tuple): Locator tuple.
-
-        Returns:
-            str: Visible text of the element.
-        """
+    def get_text(self, locator):
         element = self.find_element(locator)
         text = element.text
         logger.debug(f"Got text '{text}' from: {locator}")
         return text
 
     @allure.step("Getting attribute '{attribute}' from element: {locator}")
-    def get_attribute(self, locator: tuple, attribute: str) -> str:
-        """
-        Gets a specific attribute value of an element.
-
-        Args:
-            locator (tuple): Locator tuple.
-            attribute (str): Attribute name (e.g., 'value', 'href').
-
-        Returns:
-            str: Attribute value.
-        """
+    def get_attribute(self, locator, attribute):
         element = self.find_element(locator)
         return element.get_attribute(attribute)
 
-    # ============================================
-    # WAIT METHODS
-    # ============================================
-
     @allure.step("Waiting for element to be visible: {locator}")
-    def wait_for_element_visible(self, locator: tuple, timeout: int = None):
-        """
-        Waits until an element is visible on the page.
-
-        Args:
-            locator (tuple): Locator tuple.
-            timeout (int, optional): Custom timeout.
-
-        Returns:
-            WebElement: The visible element.
-        """
+    def wait_for_element_visible(self, locator, timeout=None):
         wait_time = timeout or self.timeout
         try:
             element = WebDriverWait(self.driver, wait_time).until(
@@ -242,17 +132,7 @@ class BasePage:
             raise
 
     @allure.step("Waiting for element to disappear: {locator}")
-    def wait_for_element_invisible(self, locator: tuple, timeout: int = None) -> bool:
-        """
-        Waits until an element disappears from the page.
-
-        Args:
-            locator (tuple): Locator tuple.
-            timeout (int, optional): Custom timeout.
-
-        Returns:
-            bool: True if element disappeared, False otherwise.
-        """
+    def wait_for_element_invisible(self, locator, timeout=None):
         wait_time = timeout or self.timeout
         try:
             WebDriverWait(self.driver, wait_time).until(
@@ -264,67 +144,32 @@ class BasePage:
             logger.warning(f"Element still visible after {wait_time}s: {locator}")
             return False
 
-    def wait_for_url_contains(self, url_part: str, timeout: int = None):
-        """
-        Waits until the current URL contains the specified string.
-
-        Args:
-            url_part (str): Expected URL substring.
-            timeout (int, optional): Custom timeout.
-        """
+    def wait_for_url_contains(self, url_part, timeout=None):
         wait_time = timeout or self.timeout
         WebDriverWait(self.driver, wait_time).until(
             EC.url_contains(url_part)
         )
         logger.info(f"URL contains: {url_part}")
 
-    # ============================================
-    # NAVIGATION METHODS
-    # ============================================
-
     @allure.step("Navigating to: {url}")
-    def navigate_to(self, url: str):
-        """
-        Navigates the browser to a URL.
-
-        Args:
-            url (str): Target URL.
-        """
+    def navigate_to(self, url):
         self.driver.get(url)
         logger.info(f"Navigated to: {url}")
 
-    def get_current_url(self) -> str:
-        """Returns the current page URL."""
+    def get_current_url(self):
         return self.driver.current_url
 
-    def get_page_title(self) -> str:
-        """Returns the current page title."""
+    def get_page_title(self):
         return self.driver.title
 
     def refresh_page(self):
-        """Refreshes the current page."""
         self.driver.refresh()
         logger.info("Page refreshed")
 
-    # ============================================
-    # JAVASCRIPT EXECUTION
-    # ============================================
-
-    def execute_script(self, script: str, *args):
-        """
-        Executes JavaScript on the page.
-
-        Args:
-            script (str): JavaScript code to execute.
-            *args: Arguments to pass to the script.
-
-        Returns:
-            The return value of the JavaScript execution.
-        """
+    def execute_script(self, script, *args):
         return self.driver.execute_script(script, *args)
 
-    def scroll_to_element(self, locator: tuple):
-        """Scrolls the page to bring an element into view."""
+    def scroll_to_element(self, locator):
         element = self.find_element(locator)
         self.driver.execute_script(
             "arguments[0].scrollIntoView({behavior: 'smooth', block: 'center'});",
@@ -332,21 +177,7 @@ class BasePage:
         )
         logger.debug(f"Scrolled to element: {locator}")
 
-    # ============================================
-    # VERIFICATION METHODS
-    # ============================================
-
-    def is_element_present(self, locator: tuple, timeout: int = 5) -> bool:
-        """
-        Checks if an element is present on the page.
-
-        Args:
-            locator (tuple): Locator tuple.
-            timeout (int): Wait timeout.
-
-        Returns:
-            bool: True if element is present.
-        """
+    def is_element_present(self, locator, timeout=5):
         try:
             WebDriverWait(self.driver, timeout).until(
                 EC.presence_of_element_located(locator)
@@ -355,17 +186,7 @@ class BasePage:
         except TimeoutException:
             return False
 
-    def is_element_visible(self, locator: tuple, timeout: int = 5) -> bool:
-        """
-        Checks if an element is visible on the page.
-
-        Args:
-            locator (tuple): Locator tuple.
-            timeout (int): Wait timeout.
-
-        Returns:
-            bool: True if element is visible.
-        """
+    def is_element_visible(self, locator, timeout=5):
         try:
             WebDriverWait(self.driver, timeout).until(
                 EC.visibility_of_element_located(locator)
@@ -374,30 +195,10 @@ class BasePage:
         except TimeoutException:
             return False
 
-    # ============================================
-    # SELF-HEALING LOCATOR (AGENTIC AUTOMATION)
-    # ============================================
-
-    def _self_heal_locator(self, original_locator: tuple):
-        """
-        Attempts to find an element using alternative locator strategies.
-        This implements the 'self-healing locator' pattern for agentic automation.
-
-        The strategy tries multiple approaches:
-        1. Partial text match via XPath
-        2. CSS class name partial match
-        3. Tag + attribute combination
-
-        Args:
-            original_locator (tuple): The original failing locator.
-
-        Returns:
-            WebElement or None: The healed element if found.
-        """
+    def _self_heal_locator(self, original_locator):
         by, value = original_locator
-        logger.warning(f"🔧 Self-healing: Attempting alternative locators for: {value}")
+        logger.warning(f"Self-healing: Attempting alternative locators for: {value}")
 
-        # Strategy 1: Try by partial attribute match (XPath)
         healing_strategies = []
 
         if by == By.ID:
@@ -408,7 +209,6 @@ class BasePage:
                 (By.CSS_SELECTOR, f"[id*='{value}']")
             )
         elif by == By.CSS_SELECTOR:
-            # Try extracting key parts of the selector
             if "data-testid" in value:
                 testid = value.split("data-testid=")[1].strip("\"']")
                 healing_strategies.append(
@@ -419,13 +219,12 @@ class BasePage:
                 (By.XPATH, f"//*[contains(@name, '{value}')]")
             )
 
-        # Attempt each healing strategy
         for strategy in healing_strategies:
             try:
                 element = WebDriverWait(self.driver, 3).until(
                     EC.presence_of_element_located(strategy)
                 )
-                logger.info(f"✅ Self-healed! Found element with: {strategy}")
+                logger.info(f"Self-healed! Found element with: {strategy}")
                 allure.attach(
                     f"Original: {original_locator}\nHealed: {strategy}",
                     name="Self-Healing Locator",
@@ -435,23 +234,13 @@ class BasePage:
             except TimeoutException:
                 continue
 
-        logger.error(f"❌ Self-healing FAILED for: {original_locator}")
+        logger.error(f"Self-healing FAILED for: {original_locator}")
         return None
 
-    # ============================================
-    # PERFORMANCE TIMING
-    # ============================================
-
-    def get_page_load_time(self) -> float:
-        """
-        Measures the page load time using Navigation Timing API.
-
-        Returns:
-            float: Page load time in seconds.
-        """
+    def get_page_load_time(self):
         load_time = self.driver.execute_script(
             "return (window.performance.timing.loadEventEnd - "
             "window.performance.timing.navigationStart) / 1000;"
         )
-        logger.info(f"⏱ Page load time: {load_time:.2f} seconds")
+        logger.info(f"Page load time: {load_time:.2f} seconds")
         return load_time

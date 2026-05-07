@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8"/>
+    <title id="head-title">report.html</title>
+      <style type="text/css">body {
+  font-family: Helvetica, Arial, sans-serif;
+  font-size: 12px;
+  /* do not increase min-width as some may use split screens */
+  min-width: 800px;
+  color: #999;
+}
+
+h1 {
+  font-size: 24px;
+  color: black;
+}
+
+h2 {
+  font-size: 16px;
+  color: black;
+}
+
+p {
+  color: black;
+}
+
+a {
+  color: #999;
+}
+
+table {
+  border-collapse: collapse;
+}
+
+/******************************
+ * SUMMARY INFORMATION
+ ******************************/
+#environment td {
+  padding: 5px;
+  border: 1px solid #e6e6e6;
+  vertical-align: top;
+}
+#environment tr:nth-child(odd) {
+  background-color: #f6f6f6;
+}
+#environment ul {
+  margin: 0;
+  padding: 0 20px;
+}
+
+/******************************
+ * TEST RESULT COLORS
+ ******************************/
+span.passed,
+.passed .col-result {
+  color: green;
+}
+
+span.skipped,
+span.xfailed,
+span.rerun,
+.skipped .col-result,
+.xfailed .col-result,
+.rerun .col-result {
+  color: orange;
+}
+
+span.error,
+span.failed,
+span.xpassed,
+.error .col-result,
+.failed .col-result,
+.xpassed .col-result {
+  color: red;
+}
+
+.col-links__extra {
+  margin-right: 3px;
+}
+
+/******************************
+ * RESULTS TABLE
+ *
+ * 1. Table Layout
+ * 2. Extra
+ * 3. Sorting items
+ *
+ ******************************/
+/*------------------
+ * 1. Table Layout
+ *------------------*/
+#results-table {
+  border: 1px solid #e6e6e6;
+  color: #999;
+  font-size: 12px;
+  width: 100%;
+}
+#results-table th,
+#results-table td {
+  padding: 5px;
+  border: 1px solid #e6e6e6;
+  text-align: left;
+}
+#results-table th {
+  font-weight: bold;
+}
+
+/*------------------
+ * 2. Extra
+ *------------------*/
+.logwrapper {
+  max-height: 230px;
+  overflow-y: scroll;
+  background-color: #e6e6e6;
+}
+.logwrapper.expanded {
+  max-height: none;
+}
+.logwrapper.expanded .logexpander:after {
+  content: "collapse [-]";
+}
+.logwrapper .logexpander {
+  z-index: 1;
+  position: sticky;
+  top: 10px;
+  width: max-content;
+  border: 1px solid;
+  border-radius: 3px;
+  padding: 5px 7px;
+  margin: 10px 0 10px calc(100% - 80px);
+  cursor: pointer;
+  background-color: #e6e6e6;
+}
+.logwrapper .logexpander:after {
+  content: "expand [+]";
+}
+.logwrapper .logexpander:hover {
+  color: #000;
+  border-color: #000;
+}
+.logwrapper .log {
+  min-height: 40px;
+  position: relative;
+  top: -50px;
+  height: calc(100% + 50px);
+  border: 1px solid #e6e6e6;
+  color: black;
+  display: block;
+  font-family: "Courier New", Courier, monospace;
+  padding: 5px;
+  padding-right: 80px;
+  white-space: pre-wrap;
+}
+
+div.media {
+  border: 1px solid #e6e6e6;
+  float: right;
+  height: 240px;
+  margin: 0 5px;
+  overflow: hidden;
+  width: 320px;
+}
+
+.media-container {
+  display: grid;
+  grid-template-columns: 25px auto 25px;
+  align-items: center;
+  flex: 1 1;
+  overflow: hidden;
+  height: 200px;
+}
+
+.media-container--fullscreen {
+  grid-template-columns: 0px auto 0px;
+}
+
+.media-container__nav--right,
+.media-container__nav--left {
+  text-align: center;
+  cursor: pointer;
+}
+
+.media-container__viewport {
+  cursor: pointer;
+  text-align: center;
+  height: inherit;
+}
+.media-container__viewport img,
+.media-container__viewport video {
+  object-fit: cover;
+  width: 100%;
+  max-height: 100%;
+}
+
+.media__name,
+.media__counter {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-around;
+  flex: 0 0 25px;
+  align-items: center;
+}
+
+.collapsible td:not(.col-links) {
+  cursor: pointer;
+}
+.collapsible td:not(.col-links):hover::after {
+  color: #bbb;
+  font-style: italic;
+  cursor: pointer;
+}
+
+.col-result {
+  width: 130px;
+}
+.col-result:hover::after {
+  content: " (hide details)";
+}
+
+.col-result.collapsed:hover::after {
+  content: " (show details)";
+}
+
+#environment-header h2:hover::after {
+  content: " (hide details)";
+  color: #bbb;
+  font-style: italic;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+#environment-header.collapsed h2:hover::after {
+  content: " (show details)";
+  color: #bbb;
+  font-style: italic;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+/*------------------
+ * 3. Sorting items
+ *------------------*/
+.sortable {
+  cursor: pointer;
+}
+.sortable.desc:after {
+  content: " ";
+  position: relative;
+  left: 5px;
+  bottom: -12.5px;
+  border: 10px solid #4caf50;
+  border-bottom: 0;
+  border-left-color: transparent;
+  border-right-color: transparent;
+}
+.sortable.asc:after {
+  content: " ";
+  position: relative;
+  left: 5px;
+  bottom: 12.5px;
+  border: 10px solid #4caf50;
+  border-top: 0;
+  border-left-color: transparent;
+  border-right-color: transparent;
+}
+
+.hidden, .summary__reload__button.hidden {
+  display: none;
+}
+
+.summary__data {
+  flex: 0 0 550px;
+}
+.summary__reload {
+  flex: 1 1;
+  display: flex;
+  justify-content: center;
+}
+.summary__reload__button {
+  flex: 0 0 300px;
+  display: flex;
+  color: white;
+  font-weight: bold;
+  background-color: #4caf50;
+  text-align: center;
+  justify-content: center;
+  align-items: center;
+  border-radius: 3px;
+  cursor: pointer;
+}
+.summary__reload__button:hover {
+  background-color: #46a049;
+}
+.summary__spacer {
+  flex: 0 0 550px;
+}
+
+.controls {
+  display: flex;
+  justify-content: space-between;
+}
+
+.filters,
+.collapse {
+  display: flex;
+  align-items: center;
+}
+.filters button,
+.collapse button {
+  color: #999;
+  border: none;
+  background: none;
+  cursor: pointer;
+  text-decoration: underline;
+}
+.filters button:hover,
+.collapse button:hover {
+  color: #ccc;
+}
+
+.filter__label {
+  margin-right: 10px;
+}
+
+      </style>
+    
+  </head>
+  <body>
+    <h1 id="title">report.html</h1>
+    <p>Report generated on 07-May-2026 at 17:25:04 by <a href="https://pypi.python.org/pypi/pytest-html">pytest-html</a>
+        v4.1.1</p>
+    <div id="environment-header">
+      <h2>Environment</h2>
+    </div>
+    <table id="environment"></table>
+    <!-- TEMPLATES -->
+      <template id="template_environment_row">
+      <tr>
+        <td></td>
+        <td></td>
+      </tr>
+    </template>
+    <template id="template_results-table__body--empty">
+      <tbody class="results-table-row">
+        <tr id="not-found-message">
+          <td colspan="4">No results found. Check the filters.</th>
+        </tr>
+    </template>
+    <template id="template_results-table__tbody">
+      <tbody class="results-table-row">
+        <tr class="collapsible">
+        </tr>
+        <tr class="extras-row">
+          <td class="extra" colspan="4">
+            <div class="extraHTML"></div>
+            <div class="media">
+              <div class="media-container">
+                  <div class="media-container__nav--left"><</div>
+                  <div class="media-container__viewport">
+                    <img src="" />
+                    <video controls>
+                      <source src="" type="video/mp4">
+                    </video>
+                  </div>
+                  <div class="media-container__nav--right">></div>
+                </div>
+                <div class="media__name"></div>
+                <div class="media__counter"></div>
+            </div>
+            <div class="logwrapper">
+              <div class="logexpander"></div>
+              <div class="log"></div>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </template>
+    <!-- END TEMPLATES -->
+    <div class="summary">
+      <div class="summary__data">
+        <h2>Summary</h2>
+        <div class="additional-summary prefix">
+        </div>
+        <p class="run-count">30 tests took 00:07:00.</p>
+        <p class="filter">(Un)check the boxes to filter the results.</p>
+        <div class="summary__reload">
+          <div class="summary__reload__button hidden" onclick="location.reload()">
+            <div>There are still tests running. <br />Reload this page to get the latest results!</div>
+          </div>
+        </div>
+        <div class="summary__spacer"></div>
+        <div class="controls">
+          <div class="filters">
+            <input checked="true" class="filter" name="filter_checkbox" type="checkbox" data-test-result="failed" disabled/>
+            <span class="failed">0 Failed,</span>
+            <input checked="true" class="filter" name="filter_checkbox" type="checkbox" data-test-result="passed" />
+            <span class="passed">30 Passed,</span>
+            <input checked="true" class="filter" name="filter_checkbox" type="checkbox" data-test-result="skipped" disabled/>
+            <span class="skipped">0 Skipped,</span>
+            <input checked="true" class="filter" name="filter_checkbox" type="checkbox" data-test-result="xfailed" disabled/>
+            <span class="xfailed">0 Expected failures,</span>
+            <input checked="true" class="filter" name="filter_checkbox" type="checkbox" data-test-result="xpassed" disabled/>
+            <span class="xpassed">0 Unexpected passes,</span>
+            <input checked="true" class="filter" name="filter_checkbox" type="checkbox" data-test-result="error" disabled/>
+            <span class="error">0 Errors,</span>
+            <input checked="true" class="filter" name="filter_checkbox" type="checkbox" data-test-result="rerun" disabled/>
+            <span class="rerun">0 Reruns</span>
+          </div>
+          <div class="collapse">
+            <button id="show_all_details">Show all details</button>&nbsp;/&nbsp;<button id="hide_all_details">Hide all details</button>
+          </div>
+        </div>
+      </div>
+      <div class="additional-summary summary">
+      </div>
+      <div class="additional-summary postfix">
+      </div>
+    </div>
+    <table id="results-table">
+      <thead id="results-table-head">
+        <tr>
+          <th class="sortable" data-column-type="result">Result</th>
+          <th class="sortable" data-column-type="testId">Test</th>
+          <th class="sortable" data-column-type="duration">Duration</th>
+          <th>Links</th>
+        </tr>
+      </thead>
+    </table>
+  </body>
+  <footer>
+    <div id="data-container" data-jsonblob="{&#34;environment&#34;: {&#34;Python&#34;: &#34;3.11.3&#34;, &#34;Platform&#34;: &#34;Windows-10-10.0.26200-SP0&#34;, &#34;Packages&#34;: {&#34;pytest&#34;: &#34;7.4.4&#34;, &#34;pluggy&#34;: &#34;1.6.0&#34;}, &#34;Plugins&#34;: {&#34;allure-pytest&#34;: &#34;2.13.2&#34;, &#34;Faker&#34;: &#34;22.0.0&#34;, &#34;html&#34;: &#34;4.1.1&#34;, &#34;metadata&#34;: &#34;3.1.1&#34;, &#34;ordering&#34;: &#34;0.6&#34;, &#34;rerunfailures&#34;: &#34;13.0&#34;, &#34;timeout&#34;: &#34;2.2.0&#34;, &#34;xdist&#34;: &#34;3.5.0&#34;}}, &#34;tests&#34;: {&#34;tests/test_e2e.py::TestE2E::test_ui_create_api_verify&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_e2e.py::TestE2E::test_ui_create_api_verify&#34;, &#34;duration&#34;: &#34;00:00:17&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_e2e.py::TestE2E::test_ui_create_api_verify&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:17&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;---------------------------- Captured stderr setup -----------------------------\n2026-05-07 17:17:23 [INFO    ] fixtures.conftest: ============================================================\n2026-05-07 17:17:23 [INFO    ] fixtures.conftest: STARTING TEST: test_ui_create_api_verify\n2026-05-07 17:17:23 [INFO    ] fixtures.conftest: ============================================================\n2026-05-07 17:17:23 [INFO    ] utils.config_reader: Configuration loaded from: C:\\Users\\chitt\\Downloads\\QA_Final\\QA_Final\\config\\config.yaml\n2026-05-07 17:17:23 [INFO    ] fixtures.driver_fixture: Creating chrome driver (headless=False)\n2026-05-07 17:17:25 [INFO    ] fixtures.driver_fixture: Chrome driver created successfully\n2026-05-07 17:17:25 [INFO    ] api.api_client: API Client initialized: https://practice.expandtesting.com/notes/api | verify_ssl=True\n2026-05-07 17:17:26 [INFO    ] api.api_client: API POST /users/register -&amp;gt; Status: 201 | Time: 0.96s\n2026-05-07 17:17:26 [INFO    ] api.api_client: API POST /users/login -&amp;gt; Status: 200 | Time: 0.63s\n2026-05-07 17:17:26 [INFO    ] api.api_client: Auth token acquired successfully\n2026-05-07 17:17:29 [INFO    ] pages.base_page: Navigated to: https://practice.expandtesting.com/notes/app/login\n2026-05-07 17:17:29 [INFO    ] pages.login_page: Navigated to Login page\n2026-05-07 17:17:29 [INFO    ] pages.base_page: Typed text into: (&amp;#x27;css selector&amp;#x27;, &amp;quot;input[data-testid=&amp;#x27;login-email&amp;#x27;]&amp;quot;)\n2026-05-07 17:17:29 [INFO    ] pages.login_page: Entered email: e2e_test_1778154445357_emxgh@expandtesting.com\n2026-05-07 17:17:29 [INFO    ] pages.base_page: Typed text into: (&amp;#x27;css selector&amp;#x27;, &amp;quot;input[data-testid=&amp;#x27;login-password&amp;#x27;]&amp;quot;)\n2026-05-07 17:17:29 [INFO    ] pages.login_page: Entered password: ****\n2026-05-07 17:17:30 [WARNING ] pages.base_page: Click intercepted on attempt 1, trying JavaScript click...\n2026-05-07 17:17:30 [INFO    ] pages.base_page: JS-clicked element: (&amp;#x27;css selector&amp;#x27;, &amp;quot;button[data-testid=&amp;#x27;login-submit&amp;#x27;]&amp;quot;)\n2026-05-07 17:17:30 [INFO    ] pages.login_page: Clicked Login button\n2026-05-07 17:17:30 [INFO    ] pages.login_page: Login attempted with email: e2e_test_1778154445357_emxgh@expandtesting.com\n\n------------------------------ Captured log setup ------------------------------\nINFO     WDM:logger.py:11 ====== WebDriver manager ======\nINFO     WDM:logger.py:11 Get LATEST chromedriver version for google-chrome\nINFO     WDM:logger.py:11 Get LATEST chromedriver version for google-chrome\nINFO     WDM:logger.py:11 Driver [C:\\Users\\chitt\\.wdm\\drivers\\chromedriver\\win64\\148.0.7778.97\\chromedriver-win32/THIRD_PARTY_NOTICES.chromedriver] found in cache\n\n----------------------------- Captured stderr call -----------------------------\n2026-05-07 17:17:32 [WARNING ] pages.base_page: Click intercepted on attempt 1, trying JavaScript click...\n2026-05-07 17:17:32 [INFO    ] pages.base_page: JS-clicked element: (&amp;#x27;css selector&amp;#x27;, &amp;quot;[data-testid=&amp;#x27;add-new-note&amp;#x27;]&amp;quot;)\n2026-05-07 17:17:32 [INFO    ] pages.notes_page: Clicked Add New Note\n2026-05-07 17:17:33 [INFO    ] pages.base_page: Typed text into: (&amp;#x27;css selector&amp;#x27;, &amp;quot;[data-testid=&amp;#x27;note-title&amp;#x27;]&amp;quot;)\n2026-05-07 17:17:33 [INFO    ] pages.base_page: Typed text into: (&amp;#x27;css selector&amp;#x27;, &amp;quot;[data-testid=&amp;#x27;note-description&amp;#x27;]&amp;quot;)\n2026-05-07 17:17:33 [INFO    ] pages.base_page: Clicked element: (&amp;#x27;css selector&amp;#x27;, &amp;quot;[data-testid=&amp;#x27;note-submit&amp;#x27;]&amp;quot;)\n2026-05-07 17:17:33 [INFO    ] pages.notes_page: Note created: &amp;#x27;AutoTest - Configurable user-facing structure&amp;#x27; [Work]\n2026-05-07 17:17:36 [INFO    ] pages.notes_page: Found 1 notes on dashboard\n2026-05-07 17:17:36 [INFO    ] pages.notes_page: Note &amp;#x27;AutoTest - Configurable user-facing structure&amp;#x27; displayed: True\n2026-05-07 17:17:38 [INFO    ] api.api_client: API GET /notes -&amp;gt; Status: 200 | Time: 0.30s\n2026-05-07 17:17:38 [INFO    ] tests.test_e2e: \u2705 TC-27: UI\u2192API consistency PASSED\n--------------------------- Captured stderr teardown ---------------------------\n2026-05-07 17:17:38 [INFO    ] api.api_client: API DELETE /users/delete-account -&amp;gt; Status: 200 | Time: 0.33s\n2026-05-07 17:17:38 [INFO    ] fixtures.api_fixture: Test user account deleted\n2026-05-07 17:17:40 [INFO    ] fixtures.conftest: Driver closed for: test_ui_create_api_verify\n&#34;}], &#34;tests/test_e2e.py::TestE2E::test_api_delete_ui_verify&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_e2e.py::TestE2E::test_api_delete_ui_verify&#34;, &#34;duration&#34;: &#34;00:00:32&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_e2e.py::TestE2E::test_api_delete_ui_verify&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:32&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;---------------------------- Captured stderr setup -----------------------------\n2026-05-07 17:17:44 [INFO    ] fixtures.conftest: ============================================================\n2026-05-07 17:17:44 [INFO    ] fixtures.conftest: STARTING TEST: test_api_delete_ui_verify\n2026-05-07 17:17:44 [INFO    ] fixtures.conftest: ============================================================\n2026-05-07 17:17:44 [INFO    ] fixtures.driver_fixture: Creating chrome driver (headless=False)\n2026-05-07 17:17:46 [INFO    ] fixtures.driver_fixture: Chrome driver created successfully\n2026-05-07 17:17:46 [INFO    ] api.api_client: API Client initialized: https://practice.expandtesting.com/notes/api | verify_ssl=True\n2026-05-07 17:17:47 [INFO    ] api.api_client: API POST /users/register -&amp;gt; Status: 201 | Time: 1.00s\n2026-05-07 17:17:48 [INFO    ] api.api_client: API POST /users/login -&amp;gt; Status: 200 | Time: 0.63s\n2026-05-07 17:17:48 [INFO    ] api.api_client: Auth token acquired successfully\n2026-05-07 17:17:50 [INFO    ] pages.base_page: Navigated to: https://practice.expandtesting.com/notes/app/login\n2026-05-07 17:17:50 [INFO    ] pages.login_page: Navigated to Login page\n2026-05-07 17:17:51 [INFO    ] pages.base_page: Typed text into: (&amp;#x27;css selector&amp;#x27;, &amp;quot;input[data-testid=&amp;#x27;login-email&amp;#x27;]&amp;quot;)\n2026-05-07 17:17:51 [INFO    ] pages.login_page: Entered email: e2e_test_1778154466768_ggrui@expandtesting.com\n2026-05-07 17:17:51 [INFO    ] pages.base_page: Typed text into: (&amp;#x27;css selector&amp;#x27;, &amp;quot;input[data-testid=&amp;#x27;login-password&amp;#x27;]&amp;quot;)\n2026-05-07 17:17:51 [INFO    ] pages.login_page: Entered password: ****\n2026-05-07 17:17:52 [WARNING ] pages.base_page: Click intercepted on attempt 1, trying JavaScript click...\n2026-05-07 17:17:52 [INFO    ] pages.base_page: JS-clicked element: (&amp;#x27;css selector&amp;#x27;, &amp;quot;button[data-testid=&amp;#x27;login-submit&amp;#x27;]&amp;quot;)\n2026-05-07 17:17:52 [INFO    ] pages.login_page: Clicked Login button\n2026-05-07 17:17:52 [INFO    ] pages.login_page: Login attempted with email: e2e_test_1778154466768_ggrui@expandtesting.com\n\n------------------------------ Captured log setup ------------------------------\nINFO     WDM:logger.py:11 ====== WebDriver manager ======\nINFO     WDM:logger.py:11 Get LATEST chromedriver version for google-chrome\nINFO     WDM:logger.py:11 Get LATEST chromedriver version for google-chrome\nINFO     WDM:logger.py:11 Driver [C:\\Users\\chitt\\.wdm\\drivers\\chromedriver\\win64\\148.0.7778.97\\chromedriver-win32/THIRD_PARTY_NOTICES.chromedriver] found in cache\n\n----------------------------- Captured stderr call -----------------------------\n2026-05-07 17:17:52 [INFO    ] api.api_client: API POST /notes -&amp;gt; Status: 200 | Time: 0.57s\n2026-05-07 17:17:55 [INFO    ] pages.base_page: Page refreshed\n2026-05-07 17:17:58 [INFO    ] pages.notes_page: Found 1 notes on dashboard\n2026-05-07 17:17:58 [INFO    ] pages.notes_page: Note &amp;#x27;AutoTest - Stand-alone didactic knowledgebase&amp;#x27; displayed: True\n2026-05-07 17:17:58 [INFO    ] api.api_client: API DELETE /notes/69fc7be90fadc10297dbd35c -&amp;gt; Status: 200 | Time: 0.58s\n2026-05-07 17:18:01 [INFO    ] pages.base_page: Page refreshed\n2026-05-07 17:18:14 [WARNING ] pages.base_page: No elements found for: (&amp;#x27;css selector&amp;#x27;, &amp;quot;[data-testid=&amp;#x27;note-card-title&amp;#x27;]&amp;quot;)\n2026-05-07 17:18:14 [INFO    ] pages.notes_page: Found 0 notes on dashboard\n2026-05-07 17:18:14 [INFO    ] pages.notes_page: Note &amp;#x27;AutoTest - Stand-alone didactic knowledgebase&amp;#x27; displayed: False\n2026-05-07 17:18:14 [INFO    ] tests.test_e2e: \u2705 TC-28: API\u2192UI sync PASSED\n--------------------------- Captured stderr teardown ---------------------------\n2026-05-07 17:18:15 [INFO    ] api.api_client: API DELETE /users/delete-account -&amp;gt; Status: 200 | Time: 0.37s\n2026-05-07 17:18:15 [INFO    ] fixtures.api_fixture: Test user account deleted\n2026-05-07 17:18:17 [INFO    ] fixtures.conftest: Driver closed for: test_api_delete_ui_verify\n&#34;}], &#34;tests/test_e2e.py::TestE2E::test_full_crud_hybrid&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_e2e.py::TestE2E::test_full_crud_hybrid&#34;, &#34;duration&#34;: &#34;00:00:38&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_e2e.py::TestE2E::test_full_crud_hybrid&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:38&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;---------------------------- Captured stderr setup -----------------------------\n2026-05-07 17:18:21 [INFO    ] fixtures.conftest: ============================================================\n2026-05-07 17:18:21 [INFO    ] fixtures.conftest: STARTING TEST: test_full_crud_hybrid\n2026-05-07 17:18:21 [INFO    ] fixtures.conftest: ============================================================\n2026-05-07 17:18:21 [INFO    ] fixtures.driver_fixture: Creating chrome driver (headless=False)\n2026-05-07 17:18:23 [INFO    ] fixtures.driver_fixture: Chrome driver created successfully\n2026-05-07 17:18:23 [INFO    ] api.api_client: API Client initialized: https://practice.expandtesting.com/notes/api | verify_ssl=True\n2026-05-07 17:18:23 [INFO    ] api.api_client: API POST /users/register -&amp;gt; Status: 201 | Time: 0.63s\n2026-05-07 17:18:24 [INFO    ] api.api_client: API POST /users/login -&amp;gt; Status: 200 | Time: 0.59s\n2026-05-07 17:18:24 [INFO    ] api.api_client: Auth token acquired successfully\n2026-05-07 17:18:26 [INFO    ] pages.base_page: Navigated to: https://practice.expandtesting.com/notes/app/login\n2026-05-07 17:18:26 [INFO    ] pages.login_page: Navigated to Login page\n2026-05-07 17:18:26 [INFO    ] pages.base_page: Typed text into: (&amp;#x27;css selector&amp;#x27;, &amp;quot;input[data-testid=&amp;#x27;login-email&amp;#x27;]&amp;quot;)\n2026-05-07 17:18:26 [INFO    ] pages.login_page: Entered email: e2e_test_1778154503235_zwoba@expandtesting.com\n2026-05-07 17:18:26 [INFO    ] pages.base_page: Typed text into: (&amp;#x27;css selector&amp;#x27;, &amp;quot;input[data-testid=&amp;#x27;login-password&amp;#x27;]&amp;quot;)\n2026-05-07 17:18:26 [INFO    ] pages.login_page: Entered password: ****\n2026-05-07 17:18:28 [WARNING ] pages.base_page: Click intercepted on attempt 1, trying JavaScript click...\n2026-05-07 17:18:28 [INFO    ] pages.base_page: JS-clicked element: (&amp;#x27;css selector&amp;#x27;, &amp;quot;button[data-testid=&amp;#x27;login-submit&amp;#x27;]&amp;quot;)\n2026-05-07 17:18:28 [INFO    ] pages.login_page: Clicked Login button\n2026-05-07 17:18:28 [INFO    ] pages.login_page: Login attempted with email: e2e_test_1778154503235_zwoba@expandtesting.com\n\n------------------------------ Captured log setup ------------------------------\nINFO     WDM:logger.py:11 ====== WebDriver manager ======\nINFO     WDM:logger.py:11 Get LATEST chromedriver version for google-chrome\nINFO     WDM:logger.py:11 Get LATEST chromedriver version for google-chrome\nINFO     WDM:logger.py:11 Driver [C:\\Users\\chitt\\.wdm\\drivers\\chromedriver\\win64\\148.0.7778.97\\chromedriver-win32/THIRD_PARTY_NOTICES.chromedriver] found in cache\n\n----------------------------- Captured stderr call -----------------------------\n2026-05-07 17:18:29 [WARNING ] pages.base_page: Click intercepted on attempt 1, trying JavaScript click...\n2026-05-07 17:18:29 [INFO    ] pages.base_page: JS-clicked element: (&amp;#x27;css selector&amp;#x27;, &amp;quot;[data-testid=&amp;#x27;add-new-note&amp;#x27;]&amp;quot;)\n2026-05-07 17:18:29 [INFO    ] pages.notes_page: Clicked Add New Note\n2026-05-07 17:18:31 [INFO    ] pages.base_page: Typed text into: (&amp;#x27;css selector&amp;#x27;, &amp;quot;[data-testid=&amp;#x27;note-title&amp;#x27;]&amp;quot;)\n2026-05-07 17:18:31 [INFO    ] pages.base_page: Typed text into: (&amp;#x27;css selector&amp;#x27;, &amp;quot;[data-testid=&amp;#x27;note-description&amp;#x27;]&amp;quot;)\n2026-05-07 17:18:31 [INFO    ] pages.base_page: Clicked element: (&amp;#x27;css selector&amp;#x27;, &amp;quot;[data-testid=&amp;#x27;note-submit&amp;#x27;]&amp;quot;)\n2026-05-07 17:18:31 [INFO    ] pages.notes_page: Note created: &amp;#x27;AutoTest - Enterprise-wide asymmetric analyzer&amp;#x27; [Personal]\n2026-05-07 17:18:33 [INFO    ] pages.notes_page: Found 1 notes on dashboard\n2026-05-07 17:18:33 [INFO    ] pages.notes_page: Note &amp;#x27;AutoTest - Enterprise-wide asymmetric analyzer&amp;#x27; displayed: True\n2026-05-07 17:18:35 [INFO    ] api.api_client: API GET /notes -&amp;gt; Status: 200 | Time: 0.34s\n2026-05-07 17:18:36 [INFO    ] api.api_client: API PUT /notes/69fc7c100fadc10297dbd389 -&amp;gt; Status: 200 | Time: 0.35s\n2026-05-07 17:18:37 [INFO    ] pages.base_page: Page refreshed\n2026-05-07 17:18:40 [INFO    ] pages.notes_page: Found 1 notes on dashboard\n2026-05-07 17:18:40 [INFO    ] pages.notes_page: Note &amp;#x27;Updated - AutoTest - Enterprise-wide asymmetric analyzer&amp;#x27; displayed: True\n2026-05-07 17:18:41 [INFO    ] api.api_client: API DELETE /notes/69fc7c100fadc10297dbd389 -&amp;gt; Status: 200 | Time: 0.72s\n2026-05-07 17:18:43 [INFO    ] pages.base_page: Page refreshed\n2026-05-07 17:18:56 [WARNING ] pages.base_page: No elements found for: (&amp;#x27;css selector&amp;#x27;, &amp;quot;[data-testid=&amp;#x27;note-card-title&amp;#x27;]&amp;quot;)\n2026-05-07 17:18:56 [INFO    ] pages.notes_page: Found 0 notes on dashboard\n2026-05-07 17:18:56 [INFO    ] pages.notes_page: Note &amp;#x27;Updated - AutoTest - Enterprise-wide asymmetric analyzer&amp;#x27; displayed: False\n2026-05-07 17:18:56 [INFO    ] tests.test_e2e: \u2705 TC-29: Full CRUD hybrid PASSED\n--------------------------- Captured stderr teardown ---------------------------\n2026-05-07 17:18:57 [INFO    ] api.api_client: API DELETE /users/delete-account -&amp;gt; Status: 200 | Time: 0.34s\n2026-05-07 17:18:57 [INFO    ] fixtures.api_fixture: Test user account deleted\n2026-05-07 17:18:59 [INFO    ] fixtures.conftest: Driver closed for: test_full_crud_hybrid\n&#34;}], &#34;tests/test_e2e.py::TestE2E::test_ui_page_load_performance&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_e2e.py::TestE2E::test_ui_page_load_performance&#34;, &#34;duration&#34;: &#34;00:00:13&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_e2e.py::TestE2E::test_ui_page_load_performance&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:13&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;---------------------------- Captured stderr setup -----------------------------\n2026-05-07 17:19:03 [INFO    ] fixtures.conftest: ============================================================\n2026-05-07 17:19:03 [INFO    ] fixtures.conftest: STARTING TEST: test_ui_page_load_performance\n2026-05-07 17:19:03 [INFO    ] fixtures.conftest: ============================================================\n2026-05-07 17:19:03 [INFO    ] fixtures.driver_fixture: Creating chrome driver (headless=False)\n2026-05-07 17:19:05 [INFO    ] fixtures.driver_fixture: Chrome driver created successfully\n2026-05-07 17:19:05 [INFO    ] api.api_client: API Client initialized: https://practice.expandtesting.com/notes/api | verify_ssl=True\n2026-05-07 17:19:05 [INFO    ] api.api_client: API POST /users/register -&amp;gt; Status: 201 | Time: 0.92s\n2026-05-07 17:19:06 [INFO    ] api.api_client: API POST /users/login -&amp;gt; Status: 200 | Time: 0.42s\n2026-05-07 17:19:06 [INFO    ] api.api_client: Auth token acquired successfully\n2026-05-07 17:19:09 [INFO    ] pages.base_page: Navigated to: https://practice.expandtesting.com/notes/app/login\n2026-05-07 17:19:09 [INFO    ] pages.login_page: Navigated to Login page\n2026-05-07 17:19:09 [INFO    ] pages.base_page: Typed text into: (&amp;#x27;css selector&amp;#x27;, &amp;quot;input[data-testid=&amp;#x27;login-email&amp;#x27;]&amp;quot;)\n2026-05-07 17:19:09 [INFO    ] pages.login_page: Entered email: e2e_test_1778154545082_yjxeh@expandtesting.com\n2026-05-07 17:19:09 [INFO    ] pages.base_page: Typed text into: (&amp;#x27;css selector&amp;#x27;, &amp;quot;input[data-testid=&amp;#x27;login-password&amp;#x27;]&amp;quot;)\n2026-05-07 17:19:09 [INFO    ] pages.login_page: Entered password: ****\n2026-05-07 17:19:10 [WARNING ] pages.base_page: Click intercepted on attempt 1, trying JavaScript click...\n2026-05-07 17:19:10 [INFO    ] pages.base_page: JS-clicked element: (&amp;#x27;css selector&amp;#x27;, &amp;quot;button[data-testid=&amp;#x27;login-submit&amp;#x27;]&amp;quot;)\n2026-05-07 17:19:10 [INFO    ] pages.login_page: Clicked Login button\n2026-05-07 17:19:10 [INFO    ] pages.login_page: Login attempted with email: e2e_test_1778154545082_yjxeh@expandtesting.com\n\n------------------------------ Captured log setup ------------------------------\nINFO     WDM:logger.py:11 ====== WebDriver manager ======\nINFO     WDM:logger.py:11 Get LATEST chromedriver version for google-chrome\nINFO     WDM:logger.py:11 Get LATEST chromedriver version for google-chrome\nINFO     WDM:logger.py:11 Driver [C:\\Users\\chitt\\.wdm\\drivers\\chromedriver\\win64\\148.0.7778.97\\chromedriver-win32/THIRD_PARTY_NOTICES.chromedriver] found in cache\n\n----------------------------- Captured stderr call -----------------------------\n2026-05-07 17:19:12 [INFO    ] pages.base_page: Page refreshed\n2026-05-07 17:19:13 [INFO    ] pages.base_page: \u23f1 Page load time: 1.76 seconds\n2026-05-07 17:19:13 [INFO    ] tests.test_e2e: \u2705 TC-30: Page load 1.76s PASSED\n--------------------------- Captured stderr teardown ---------------------------\n2026-05-07 17:19:14 [INFO    ] api.api_client: API DELETE /users/delete-account -&amp;gt; Status: 200 | Time: 0.55s\n2026-05-07 17:19:14 [INFO    ] fixtures.api_fixture: Test user account deleted\n2026-05-07 17:19:16 [INFO    ] fixtures.conftest: Driver closed for: test_ui_page_load_performance\n&#34;}], &#34;tests/test_login.py::TestLogin::test_valid_login&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_login.py::TestLogin::test_valid_login&#34;, &#34;duration&#34;: &#34;00:00:11&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_login.py::TestLogin::test_valid_login&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:11&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;---------------------------- Captured stderr setup -----------------------------\n2026-05-07 17:19:20 [INFO    ] fixtures.conftest: ============================================================\n2026-05-07 17:19:20 [INFO    ] fixtures.conftest: STARTING TEST: test_valid_login\n2026-05-07 17:19:20 [INFO    ] fixtures.conftest: ============================================================\n2026-05-07 17:19:20 [INFO    ] fixtures.driver_fixture: Creating chrome driver (headless=False)\n2026-05-07 17:19:22 [INFO    ] fixtures.driver_fixture: Chrome driver created successfully\n2026-05-07 17:19:22 [INFO    ] api.api_client: API Client initialized: https://practice.expandtesting.com/notes/api | verify_ssl=True\n2026-05-07 17:19:23 [INFO    ] api.api_client: API POST /users/register -&amp;gt; Status: 201 | Time: 1.04s\n2026-05-07 17:19:23 [INFO    ] tests.test_login: Test user setup: login_test_1778154562408_ciaur@expandtesting.com (status: 201)\n\n------------------------------ Captured log setup ------------------------------\nINFO     WDM:logger.py:11 ====== WebDriver manager ======\nINFO     WDM:logger.py:11 Get LATEST chromedriver version for google-chrome\nINFO     WDM:logger.py:11 Get LATEST chromedriver version for google-chrome\nINFO     WDM:logger.py:11 Driver [C:\\Users\\chitt\\.wdm\\drivers\\chromedriver\\win64\\148.0.7778.97\\chromedriver-win32/THIRD_PARTY_NOTICES.chromedriver] found in cache\n\n----------------------------- Captured stderr call -----------------------------\n2026-05-07 17:19:26 [INFO    ] pages.base_page: Navigated to: https://practice.expandtesting.com/notes/app/login\n2026-05-07 17:19:26 [INFO    ] pages.login_page: Navigated to Login page\n2026-05-07 17:19:26 [INFO    ] pages.base_page: Typed text into: (&amp;#x27;css selector&amp;#x27;, &amp;quot;input[data-testid=&amp;#x27;login-email&amp;#x27;]&amp;quot;)\n2026-05-07 17:19:26 [INFO    ] pages.login_page: Entered email: login_test_1778154562408_ciaur@expandtesting.com\n2026-05-07 17:19:26 [INFO    ] pages.base_page: Typed text into: (&amp;#x27;css selector&amp;#x27;, &amp;quot;input[data-testid=&amp;#x27;login-password&amp;#x27;]&amp;quot;)\n2026-05-07 17:19:26 [INFO    ] pages.login_page: Entered password: ****\n2026-05-07 17:19:27 [WARNING ] pages.base_page: Click intercepted on attempt 1, trying JavaScript click...\n2026-05-07 17:19:27 [INFO    ] pages.base_page: JS-clicked element: (&amp;#x27;css selector&amp;#x27;, &amp;quot;button[data-testid=&amp;#x27;login-submit&amp;#x27;]&amp;quot;)\n2026-05-07 17:19:27 [INFO    ] pages.login_page: Clicked Login button\n2026-05-07 17:19:27 [INFO    ] pages.login_page: Login attempted with email: login_test_1778154562408_ciaur@expandtesting.com\n2026-05-07 17:19:28 [INFO    ] pages.login_page: Login success check: True (URL: https://practice.expandtesting.com/notes/app)\n2026-05-07 17:19:28 [INFO    ] tests.test_login: \u2705 TC-01: Valid login PASSED\n--------------------------- Captured stderr teardown ---------------------------\n2026-05-07 17:19:28 [INFO    ] api.api_client: API POST /users/login -&amp;gt; Status: 200 | Time: 0.42s\n2026-05-07 17:19:28 [INFO    ] api.api_client: Auth token acquired successfully\n2026-05-07 17:19:29 [INFO    ] api.api_client: API DELETE /users/delete-account -&amp;gt; Status: 200 | Time: 0.33s\n2026-05-07 17:19:31 [INFO    ] fixtures.conftest: Driver closed for: test_valid_login\n&#34;}], &#34;tests/test_login.py::TestLogin::test_login_redirects_to_notes&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_login.py::TestLogin::test_login_redirects_to_notes&#34;, &#34;duration&#34;: &#34;00:00:11&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_login.py::TestLogin::test_login_redirects_to_notes&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:11&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;---------------------------- Captured stderr setup -----------------------------\n2026-05-07 17:19:31 [INFO    ] fixtures.conftest: ============================================================\n2026-05-07 17:19:31 [INFO    ] fixtures.conftest: STARTING TEST: test_login_redirects_to_notes\n2026-05-07 17:19:31 [INFO    ] fixtures.conftest: ============================================================\n2026-05-07 17:19:31 [INFO    ] fixtures.driver_fixture: Creating chrome driver (headless=False)\n2026-05-07 17:19:33 [INFO    ] fixtures.driver_fixture: Chrome driver created successfully\n2026-05-07 17:19:33 [INFO    ] api.api_client: API Client initialized: https://practice.expandtesting.com/notes/api | verify_ssl=True\n2026-05-07 17:19:33 [INFO    ] api.api_client: API POST /users/register -&amp;gt; Status: 201 | Time: 0.85s\n2026-05-07 17:19:33 [INFO    ] tests.test_login: Test user setup: login_test_1778154573070_yopuv@expandtesting.com (status: 201)\n\n------------------------------ Captured log setup ------------------------------\nINFO     WDM:logger.py:11 ====== WebDriver manager ======\nINFO     WDM:logger.py:11 Get LATEST chromedriver version for google-chrome\nINFO     WDM:logger.py:11 Get LATEST chromedriver version for google-chrome\nINFO     WDM:logger.py:11 Driver [C:\\Users\\chitt\\.wdm\\drivers\\chromedriver\\win64\\148.0.7778.97\\chromedriver-win32/THIRD_PARTY_NOTICES.chromedriver] found in cache\n\n----------------------------- Captured stderr call -----------------------------\n2026-05-07 17:19:36 [INFO    ] pages.base_page: Navigated to: https://practice.expandtesting.com/notes/app/login\n2026-05-07 17:19:36 [INFO    ] pages.login_page: Navigated to Login page\n2026-05-07 17:19:36 [INFO    ] pages.base_page: Typed text into: (&amp;#x27;css selector&amp;#x27;, &amp;quot;input[data-testid=&amp;#x27;login-email&amp;#x27;]&amp;quot;)\n2026-05-07 17:19:36 [INFO    ] pages.login_page: Entered email: login_test_1778154573070_yopuv@expandtesting.com\n2026-05-07 17:19:36 [INFO    ] pages.base_page: Typed text into: (&amp;#x27;css selector&amp;#x27;, &amp;quot;input[data-testid=&amp;#x27;login-password&amp;#x27;]&amp;quot;)\n2026-05-07 17:19:36 [INFO    ] pages.login_page: Entered password: ****\n2026-05-07 17:19:38 [WARNING ] pages.base_page: Click intercepted on attempt 1, trying JavaScript click...\n2026-05-07 17:19:38 [INFO    ] pages.base_page: JS-clicked element: (&amp;#x27;css selector&amp;#x27;, &amp;quot;button[data-testid=&amp;#x27;login-submit&amp;#x27;]&amp;quot;)\n2026-05-07 17:19:38 [INFO    ] pages.login_page: Clicked Login button\n2026-05-07 17:19:38 [INFO    ] pages.login_page: Login attempted with email: login_test_1778154573070_yopuv@expandtesting.com\n2026-05-07 17:19:38 [INFO    ] pages.login_page: Login success check: True (URL: https://practice.expandtesting.com/notes/app)\n2026-05-07 17:19:38 [INFO    ] tests.test_login: \u2705 TC-02: Login redirect PASSED\n--------------------------- Captured stderr teardown ---------------------------\n2026-05-07 17:19:39 [INFO    ] api.api_client: API POST /users/login -&amp;gt; Status: 200 | Time: 0.69s\n2026-05-07 17:19:39 [INFO    ] api.api_client: Auth token acquired successfully\n2026-05-07 17:19:39 [INFO    ] api.api_client: API DELETE /users/delete-account -&amp;gt; Status: 200 | Time: 0.34s\n2026-05-07 17:19:41 [INFO    ] fixtures.conftest: Driver closed for: test_login_redirects_to_notes\n&#34;}], &#34;tests/test_login.py::TestLogin::test_invalid_email&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_login.py::TestLogin::test_invalid_email&#34;, &#34;duration&#34;: &#34;00:00:20&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_login.py::TestLogin::test_invalid_email&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:20&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;---------------------------- Captured stderr setup -----------------------------\n2026-05-07 17:19:41 [INFO    ] fixtures.conftest: ============================================================\n2026-05-07 17:19:41 [INFO    ] fixtures.conftest: STARTING TEST: test_invalid_email\n2026-05-07 17:19:41 [INFO    ] fixtures.conftest: ============================================================\n2026-05-07 17:19:41 [INFO    ] fixtures.driver_fixture: Creating chrome driver (headless=False)\n2026-05-07 17:19:43 [INFO    ] fixtures.driver_fixture: Chrome driver created successfully\n2026-05-07 17:19:43 [INFO    ] api.api_client: API Client initialized: https://practice.expandtesting.com/notes/api | verify_ssl=True\n2026-05-07 17:19:44 [INFO    ] api.api_client: API POST /users/register -&amp;gt; Status: 201 | Time: 0.84s\n2026-05-07 17:19:44 [INFO    ] tests.test_login: Test user setup: login_test_1778154583616_obhbr@expandtesting.com (status: 201)\n\n------------------------------ Captured log setup ------------------------------\nINFO     WDM:logger.py:11 ====== WebDriver manager ======\nINFO     WDM:logger.py:11 Get LATEST chromedriver version for google-chrome\nINFO     WDM:logger.py:11 Get LATEST chromedriver version for google-chrome\nINFO     WDM:logger.py:11 Driver [C:\\Users\\chitt\\.wdm\\drivers\\chromedriver\\win64\\148.0.7778.97\\chromedriver-win32/THIRD_PARTY_NOTICES.chromedriver] found in cache\n\n----------------------------- Captured stderr call -----------------------------\n2026-05-07 17:19:47 [INFO    ] pages.base_page: Navigated to: https://practice.expandtesting.com/notes/app/login\n2026-05-07 17:19:47 [INFO    ] pages.login_page: Navigated to Login page\n2026-05-07 17:19:47 [INFO    ] pages.base_page: Typed text into: (&amp;#x27;css selector&amp;#x27;, &amp;quot;input[data-testid=&amp;#x27;login-email&amp;#x27;]&amp;quot;)\n2026-05-07 17:19:47 [INFO    ] pages.login_page: Entered email: invalid@wrong.com\n2026-05-07 17:19:47 [INFO    ] pages.base_page: Typed text into: (&amp;#x27;css selector&amp;#x27;, &amp;quot;input[data-testid=&amp;#x27;login-password&amp;#x27;]&amp;quot;)\n2026-05-07 17:19:47 [INFO    ] pages.login_page: Entered password: ****\n2026-05-07 17:19:48 [WARNING ] pages.base_page: Click intercepted on attempt 1, trying JavaScript click...\n2026-05-07 17:19:48 [INFO    ] pages.base_page: JS-clicked element: (&amp;#x27;css selector&amp;#x27;, &amp;quot;button[data-testid=&amp;#x27;login-submit&amp;#x27;]&amp;quot;)\n2026-05-07 17:19:48 [INFO    ] pages.login_page: Clicked Login button\n2026-05-07 17:19:48 [INFO    ] pages.login_page: Login attempted with email: invalid@wrong.com\n2026-05-07 17:19:58 [WARNING ] pages.login_page: Login success check failed - still on login page\n2026-05-07 17:19:58 [INFO    ] tests.test_login: \u2705 TC-03: Invalid email login PASSED\n--------------------------- Captured stderr teardown ---------------------------\n2026-05-07 17:19:59 [INFO    ] api.api_client: API POST /users/login -&amp;gt; Status: 200 | Time: 0.78s\n2026-05-07 17:19:59 [INFO    ] api.api_client: Auth token acquired successfully\n2026-05-07 17:19:59 [INFO    ] api.api_client: API DELETE /users/delete-account -&amp;gt; Status: 200 | Time: 0.61s\n2026-05-07 17:20:02 [INFO    ] fixtures.conftest: Driver closed for: test_invalid_email\n&#34;}], &#34;tests/test_login.py::TestLogin::test_invalid_password&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_login.py::TestLogin::test_invalid_password&#34;, &#34;duration&#34;: &#34;00:00:41&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_login.py::TestLogin::test_invalid_password&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:41&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;---------------------------- Captured stderr setup -----------------------------\n2026-05-07 17:20:02 [INFO    ] fixtures.conftest: ============================================================\n2026-05-07 17:20:02 [INFO    ] fixtures.conftest: STARTING TEST: test_invalid_password\n2026-05-07 17:20:02 [INFO    ] fixtures.conftest: ============================================================\n2026-05-07 17:20:02 [INFO    ] fixtures.driver_fixture: Creating chrome driver (headless=False)\n2026-05-07 17:20:03 [INFO    ] fixtures.driver_fixture: Chrome driver created successfully\n2026-05-07 17:20:03 [INFO    ] api.api_client: API Client initialized: https://practice.expandtesting.com/notes/api | verify_ssl=True\n2026-05-07 17:20:04 [INFO    ] api.api_client: API POST /users/register -&amp;gt; Status: 201 | Time: 0.66s\n2026-05-07 17:20:04 [INFO    ] tests.test_login: Test user setup: login_test_1778154603941_oxakk@expandtesting.com (status: 201)\n\n------------------------------ Captured log setup ------------------------------\nINFO     WDM:logger.py:11 ====== WebDriver manager ======\nINFO     WDM:logger.py:11 Get LATEST chromedriver version for google-chrome\nINFO     WDM:logger.py:11 Get LATEST chromedriver version for google-chrome\nINFO     WDM:logger.py:11 Driver [C:\\Users\\chitt\\.wdm\\drivers\\chromedriver\\win64\\148.0.7778.97\\chromedriver-win32/THIRD_PARTY_NOTICES.chromedriver] found in cache\n\n----------------------------- Captured stderr call -----------------------------\n2026-05-07 17:20:27 [INFO    ] pages.base_page: Navigated to: https://practice.expandtesting.com/notes/app/login\n2026-05-07 17:20:27 [INFO    ] pages.login_page: Navigated to Login page\n2026-05-07 17:20:27 [INFO    ] pages.base_page: Typed text into: (&amp;#x27;css selector&amp;#x27;, &amp;quot;input[data-testid=&amp;#x27;login-email&amp;#x27;]&amp;quot;)\n2026-05-07 17:20:27 [INFO    ] pages.login_page: Entered email: login_test_1778154603941_oxakk@expandtesting.com\n2026-05-07 17:20:27 [INFO    ] pages.base_page: Typed text into: (&amp;#x27;css selector&amp;#x27;, &amp;quot;input[data-testid=&amp;#x27;login-password&amp;#x27;]&amp;quot;)\n2026-05-07 17:20:27 [INFO    ] pages.login_page: Entered password: ****\n2026-05-07 17:20:29 [WARNING ] pages.base_page: Click intercepted on attempt 1, trying JavaScript click...\n2026-05-07 17:20:29 [INFO    ] pages.base_page: JS-clicked element: (&amp;#x27;css selector&amp;#x27;, &amp;quot;button[data-testid=&amp;#x27;login-submit&amp;#x27;]&amp;quot;)\n2026-05-07 17:20:29 [INFO    ] pages.login_page: Clicked Login button\n2026-05-07 17:20:29 [INFO    ] pages.login_page: Login attempted with email: login_test_1778154603941_oxakk@expandtesting.com\n2026-05-07 17:20:39 [WARNING ] pages.login_page: Login success check failed - still on login page\n2026-05-07 17:20:39 [INFO    ] tests.test_login: \u2705 TC-04: Invalid password PASSED\n--------------------------- Captured stderr teardown ---------------------------\n2026-05-07 17:20:40 [INFO    ] api.api_client: API POST /users/login -&amp;gt; Status: 200 | Time: 0.75s\n2026-05-07 17:20:40 [INFO    ] api.api_client: Auth token acquired successfully\n2026-05-07 17:20:40 [INFO    ] api.api_client: API DELETE /users/delete-account -&amp;gt; Status: 200 | Time: 0.35s\n2026-05-07 17:20:42 [INFO    ] fixtures.conftest: Driver closed for: test_invalid_password\n&#34;}], &#34;tests/test_login.py::TestLogin::test_empty_email&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_login.py::TestLogin::test_empty_email&#34;, &#34;duration&#34;: &#34;00:00:20&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_login.py::TestLogin::test_empty_email&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:20&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;---------------------------- Captured stderr setup -----------------------------\n2026-05-07 17:20:42 [INFO    ] fixtures.conftest: ============================================================\n2026-05-07 17:20:42 [INFO    ] fixtures.conftest: STARTING TEST: test_empty_email\n2026-05-07 17:20:42 [INFO    ] fixtures.conftest: ============================================================\n2026-05-07 17:20:42 [INFO    ] fixtures.driver_fixture: Creating chrome driver (headless=False)\n2026-05-07 17:20:44 [INFO    ] fixtures.driver_fixture: Chrome driver created successfully\n2026-05-07 17:20:44 [INFO    ] api.api_client: API Client initialized: https://practice.expandtesting.com/notes/api | verify_ssl=True\n2026-05-07 17:20:45 [INFO    ] api.api_client: API POST /users/register -&amp;gt; Status: 201 | Time: 0.71s\n2026-05-07 17:20:45 [INFO    ] tests.test_login: Test user setup: login_test_1778154644635_eifaw@expandtesting.com (status: 201)\n\n------------------------------ Captured log setup ------------------------------\nINFO     WDM:logger.py:11 ====== WebDriver manager ======\nINFO     WDM:logger.py:11 Get LATEST chromedriver version for google-chrome\nINFO     WDM:logger.py:11 Get LATEST chromedriver version for google-chrome\nINFO     WDM:logger.py:11 Driver [C:\\Users\\chitt\\.wdm\\drivers\\chromedriver\\win64\\148.0.7778.97\\chromedriver-win32/THIRD_PARTY_NOTICES.chromedriver] found in cache\n\n----------------------------- Captured stderr call -----------------------------\n2026-05-07 17:20:47 [INFO    ] pages.base_page: Navigated to: https://practice.expandtesting.com/notes/app/login\n2026-05-07 17:20:47 [INFO    ] pages.login_page: Navigated to Login page\n2026-05-07 17:20:47 [INFO    ] pages.base_page: Typed text into: (&amp;#x27;css selector&amp;#x27;, &amp;quot;input[data-testid=&amp;#x27;login-password&amp;#x27;]&amp;quot;)\n2026-05-07 17:20:47 [INFO    ] pages.login_page: Entered password: ****\n2026-05-07 17:20:49 [WARNING ] pages.base_page: Click intercepted on attempt 1, trying JavaScript click...\n2026-05-07 17:20:49 [INFO    ] pages.base_page: JS-clicked element: (&amp;#x27;css selector&amp;#x27;, &amp;quot;button[data-testid=&amp;#x27;login-submit&amp;#x27;]&amp;quot;)\n2026-05-07 17:20:49 [INFO    ] pages.login_page: Clicked Login button\n2026-05-07 17:20:59 [WARNING ] pages.login_page: Login success check failed - still on login page\n2026-05-07 17:20:59 [INFO    ] tests.test_login: \u2705 TC-05: Empty email PASSED\n--------------------------- Captured stderr teardown ---------------------------\n2026-05-07 17:21:00 [INFO    ] api.api_client: API POST /users/login -&amp;gt; Status: 200 | Time: 0.87s\n2026-05-07 17:21:00 [INFO    ] api.api_client: Auth token acquired successfully\n2026-05-07 17:21:00 [INFO    ] api.api_client: API DELETE /users/delete-account -&amp;gt; Status: 200 | Time: 0.69s\n2026-05-07 17:21:03 [INFO    ] fixtures.conftest: Driver closed for: test_empty_email\n&#34;}], &#34;tests/test_login.py::TestLogin::test_empty_password&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_login.py::TestLogin::test_empty_password&#34;, &#34;duration&#34;: &#34;00:00:21&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_login.py::TestLogin::test_empty_password&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:21&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;---------------------------- Captured stderr setup -----------------------------\n2026-05-07 17:21:03 [INFO    ] fixtures.conftest: ============================================================\n2026-05-07 17:21:03 [INFO    ] fixtures.conftest: STARTING TEST: test_empty_password\n2026-05-07 17:21:03 [INFO    ] fixtures.conftest: ============================================================\n2026-05-07 17:21:03 [INFO    ] fixtures.driver_fixture: Creating chrome driver (headless=False)\n2026-05-07 17:21:04 [INFO    ] fixtures.driver_fixture: Chrome driver created successfully\n2026-05-07 17:21:04 [INFO    ] api.api_client: API Client initialized: https://practice.expandtesting.com/notes/api | verify_ssl=True\n2026-05-07 17:21:06 [INFO    ] api.api_client: API POST /users/register -&amp;gt; Status: 201 | Time: 1.16s\n2026-05-07 17:21:06 [INFO    ] tests.test_login: Test user setup: login_test_1778154664964_trodx@expandtesting.com (status: 201)\n\n------------------------------ Captured log setup ------------------------------\nINFO     WDM:logger.py:11 ====== WebDriver manager ======\nINFO     WDM:logger.py:11 Get LATEST chromedriver version for google-chrome\nINFO     WDM:logger.py:11 Get LATEST chromedriver version for google-chrome\nINFO     WDM:logger.py:11 Driver [C:\\Users\\chitt\\.wdm\\drivers\\chromedriver\\win64\\148.0.7778.97\\chromedriver-win32/THIRD_PARTY_NOTICES.chromedriver] found in cache\n\n----------------------------- Captured stderr call -----------------------------\n2026-05-07 17:21:09 [INFO    ] pages.base_page: Navigated to: https://practice.expandtesting.com/notes/app/login\n2026-05-07 17:21:09 [INFO    ] pages.login_page: Navigated to Login page\n2026-05-07 17:21:09 [INFO    ] pages.base_page: Typed text into: (&amp;#x27;css selector&amp;#x27;, &amp;quot;input[data-testid=&amp;#x27;login-email&amp;#x27;]&amp;quot;)\n2026-05-07 17:21:09 [INFO    ] pages.login_page: Entered email: login_test_1778154664964_trodx@expandtesting.com\n2026-05-07 17:21:10 [WARNING ] pages.base_page: Click intercepted on attempt 1, trying JavaScript click...\n2026-05-07 17:21:10 [INFO    ] pages.base_page: JS-clicked element: (&amp;#x27;css selector&amp;#x27;, &amp;quot;button[data-testid=&amp;#x27;login-submit&amp;#x27;]&amp;quot;)\n2026-05-07 17:21:10 [INFO    ] pages.login_page: Clicked Login button\n2026-05-07 17:21:20 [WARNING ] pages.login_page: Login success check failed - still on login page\n2026-05-07 17:21:20 [INFO    ] tests.test_login: \u2705 TC-06: Empty password PASSED\n--------------------------- Captured stderr teardown ---------------------------\n2026-05-07 17:21:21 [INFO    ] api.api_client: API POST /users/login -&amp;gt; Status: 200 | Time: 0.67s\n2026-05-07 17:21:21 [INFO    ] api.api_client: Auth token acquired successfully\n2026-05-07 17:21:22 [INFO    ] api.api_client: API DELETE /users/delete-account -&amp;gt; Status: 200 | Time: 0.58s\n2026-05-07 17:21:24 [INFO    ] fixtures.conftest: Driver closed for: test_empty_password\n&#34;}], &#34;tests/test_login.py::TestLogin::test_both_fields_empty&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_login.py::TestLogin::test_both_fields_empty&#34;, &#34;duration&#34;: &#34;00:00:20&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_login.py::TestLogin::test_both_fields_empty&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:20&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;---------------------------- Captured stderr setup -----------------------------\n2026-05-07 17:21:24 [INFO    ] fixtures.conftest: ============================================================\n2026-05-07 17:21:24 [INFO    ] fixtures.conftest: STARTING TEST: test_both_fields_empty\n2026-05-07 17:21:24 [INFO    ] fixtures.conftest: ============================================================\n2026-05-07 17:21:24 [INFO    ] fixtures.driver_fixture: Creating chrome driver (headless=False)\n2026-05-07 17:21:26 [INFO    ] fixtures.driver_fixture: Chrome driver created successfully\n2026-05-07 17:21:26 [INFO    ] api.api_client: API Client initialized: https://practice.expandtesting.com/notes/api | verify_ssl=True\n2026-05-07 17:21:27 [INFO    ] api.api_client: API POST /users/register -&amp;gt; Status: 201 | Time: 0.88s\n2026-05-07 17:21:27 [INFO    ] tests.test_login: Test user setup: login_test_1778154686141_ibhmj@expandtesting.com (status: 201)\n\n------------------------------ Captured log setup ------------------------------\nINFO     WDM:logger.py:11 ====== WebDriver manager ======\nINFO     WDM:logger.py:11 Get LATEST chromedriver version for google-chrome\nINFO     WDM:logger.py:11 Get LATEST chromedriver version for google-chrome\nINFO     WDM:logger.py:11 Driver [C:\\Users\\chitt\\.wdm\\drivers\\chromedriver\\win64\\148.0.7778.97\\chromedriver-win32/THIRD_PARTY_NOTICES.chromedriver] found in cache\n\n----------------------------- Captured stderr call -----------------------------\n2026-05-07 17:21:29 [INFO    ] pages.base_page: Navigated to: https://practice.expandtesting.com/notes/app/login\n2026-05-07 17:21:29 [INFO    ] pages.login_page: Navigated to Login page\n2026-05-07 17:21:30 [WARNING ] pages.base_page: Click intercepted on attempt 1, trying JavaScript click...\n2026-05-07 17:21:31 [INFO    ] pages.base_page: JS-clicked element: (&amp;#x27;css selector&amp;#x27;, &amp;quot;button[data-testid=&amp;#x27;login-submit&amp;#x27;]&amp;quot;)\n2026-05-07 17:21:31 [INFO    ] pages.login_page: Clicked Login button\n2026-05-07 17:21:41 [WARNING ] pages.login_page: Login success check failed - still on login page\n2026-05-07 17:21:41 [INFO    ] tests.test_login: \u2705 TC-07: Both fields empty PASSED\n--------------------------- Captured stderr teardown ---------------------------\n2026-05-07 17:21:41 [INFO    ] api.api_client: API POST /users/login -&amp;gt; Status: 200 | Time: 0.74s\n2026-05-07 17:21:41 [INFO    ] api.api_client: Auth token acquired successfully\n2026-05-07 17:21:42 [INFO    ] api.api_client: API DELETE /users/delete-account -&amp;gt; Status: 200 | Time: 0.39s\n2026-05-07 17:21:44 [INFO    ] fixtures.conftest: Driver closed for: test_both_fields_empty\n&#34;}], &#34;tests/test_login.py::TestLogin::test_login_page_elements_displayed&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_login.py::TestLogin::test_login_page_elements_displayed&#34;, &#34;duration&#34;: &#34;00:00:09&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_login.py::TestLogin::test_login_page_elements_displayed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:09&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;---------------------------- Captured stderr setup -----------------------------\n2026-05-07 17:21:44 [INFO    ] fixtures.conftest: ============================================================\n2026-05-07 17:21:44 [INFO    ] fixtures.conftest: STARTING TEST: test_login_page_elements_displayed\n2026-05-07 17:21:44 [INFO    ] fixtures.conftest: ============================================================\n2026-05-07 17:21:44 [INFO    ] fixtures.driver_fixture: Creating chrome driver (headless=False)\n2026-05-07 17:21:46 [INFO    ] fixtures.driver_fixture: Chrome driver created successfully\n2026-05-07 17:21:46 [INFO    ] api.api_client: API Client initialized: https://practice.expandtesting.com/notes/api | verify_ssl=True\n2026-05-07 17:21:47 [INFO    ] api.api_client: API POST /users/register -&amp;gt; Status: 201 | Time: 0.80s\n2026-05-07 17:21:47 [INFO    ] tests.test_login: Test user setup: login_test_1778154706387_ystoi@expandtesting.com (status: 201)\n\n------------------------------ Captured log setup ------------------------------\nINFO     WDM:logger.py:11 ====== WebDriver manager ======\nINFO     WDM:logger.py:11 Get LATEST chromedriver version for google-chrome\nINFO     WDM:logger.py:11 Get LATEST chromedriver version for google-chrome\nINFO     WDM:logger.py:11 Driver [C:\\Users\\chitt\\.wdm\\drivers\\chromedriver\\win64\\148.0.7778.97\\chromedriver-win32/THIRD_PARTY_NOTICES.chromedriver] found in cache\n\n----------------------------- Captured stderr call -----------------------------\n2026-05-07 17:21:49 [INFO    ] pages.base_page: Navigated to: https://practice.expandtesting.com/notes/app/login\n2026-05-07 17:21:49 [INFO    ] pages.login_page: Navigated to Login page\n2026-05-07 17:21:49 [INFO    ] tests.test_login: \u2705 TC-08: Login page elements PASSED\n--------------------------- Captured stderr teardown ---------------------------\n2026-05-07 17:21:50 [INFO    ] api.api_client: API POST /users/login -&amp;gt; Status: 200 | Time: 0.44s\n2026-05-07 17:21:50 [INFO    ] api.api_client: Auth token acquired successfully\n2026-05-07 17:21:51 [INFO    ] api.api_client: API DELETE /users/delete-account -&amp;gt; Status: 200 | Time: 0.83s\n2026-05-07 17:21:53 [INFO    ] fixtures.conftest: Driver closed for: test_login_page_elements_displayed\n&#34;}], &#34;tests/test_notes_api.py::TestNotesAPI::test_api_health_check&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_notes_api.py::TestNotesAPI::test_api_health_check&#34;, &#34;duration&#34;: &#34;531 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_notes_api.py::TestNotesAPI::test_api_health_check&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;531 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;---------------------------- Captured stderr setup -----------------------------\n2026-05-07 17:21:53 [INFO    ] api.api_client: API Client initialized: https://practice.expandtesting.com/notes/api | verify_ssl=True\n2026-05-07 17:21:53 [INFO    ] fixtures.api_fixture: API client created\n\n----------------------------- Captured stderr call -----------------------------\n2026-05-07 17:21:53 [INFO    ] api.api_client: API GET /health-check -&amp;gt; Status: 200 | Time: 0.53s\n2026-05-07 17:21:53 [INFO    ] tests.test_notes_api: \u2705 TC-15: API health check PASSED\n&#34;}], &#34;tests/test_notes_api.py::TestNotesAPI::test_get_all_notes&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_notes_api.py::TestNotesAPI::test_get_all_notes&#34;, &#34;duration&#34;: &#34;00:00:02&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_notes_api.py::TestNotesAPI::test_get_all_notes&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:02&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;---------------------------- Captured stderr setup -----------------------------\n2026-05-07 17:21:53 [INFO    ] api.api_client: API Client initialized: https://practice.expandtesting.com/notes/api | verify_ssl=True\n2026-05-07 17:21:53 [INFO    ] fixtures.api_fixture: API client created\n2026-05-07 17:21:54 [INFO    ] api.api_client: API POST /users/register -&amp;gt; Status: 201 | Time: 0.71s\n2026-05-07 17:21:54 [INFO    ] fixtures.api_fixture: Test user registered: capstone_1778154713751_eqmme@expandtesting.com\n2026-05-07 17:21:55 [INFO    ] api.api_client: API POST /users/login -&amp;gt; Status: 200 | Time: 0.61s\n2026-05-07 17:21:55 [INFO    ] api.api_client: Auth token acquired successfully\n2026-05-07 17:21:55 [INFO    ] fixtures.api_fixture: Test user logged in successfully\n\n----------------------------- Captured stderr call -----------------------------\n2026-05-07 17:21:55 [INFO    ] api.api_client: API GET /notes -&amp;gt; Status: 200 | Time: 0.71s\n2026-05-07 17:21:55 [INFO    ] tests.test_notes_api: \u2705 TC-16: GET all notes PASSED\n--------------------------- Captured stderr teardown ---------------------------\n2026-05-07 17:21:56 [INFO    ] api.api_client: API DELETE /users/delete-account -&amp;gt; Status: 200 | Time: 0.41s\n2026-05-07 17:21:56 [INFO    ] fixtures.api_fixture: Test user account deleted\n&#34;}], &#34;tests/test_notes_api.py::TestNotesAPI::test_get_notes_returns_list&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_notes_api.py::TestNotesAPI::test_get_notes_returns_list&#34;, &#34;duration&#34;: &#34;00:00:03&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_notes_api.py::TestNotesAPI::test_get_notes_returns_list&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:03&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;---------------------------- Captured stderr setup -----------------------------\n2026-05-07 17:21:56 [INFO    ] api.api_client: API Client initialized: https://practice.expandtesting.com/notes/api | verify_ssl=True\n2026-05-07 17:21:56 [INFO    ] fixtures.api_fixture: API client created\n2026-05-07 17:21:57 [INFO    ] api.api_client: API POST /users/register -&amp;gt; Status: 201 | Time: 0.81s\n2026-05-07 17:21:57 [INFO    ] fixtures.api_fixture: Test user registered: capstone_1778154716210_ucdln@expandtesting.com\n2026-05-07 17:21:57 [INFO    ] api.api_client: API POST /users/login -&amp;gt; Status: 200 | Time: 0.71s\n2026-05-07 17:21:57 [INFO    ] api.api_client: Auth token acquired successfully\n2026-05-07 17:21:57 [INFO    ] fixtures.api_fixture: Test user logged in successfully\n\n----------------------------- Captured stderr call -----------------------------\n2026-05-07 17:21:58 [INFO    ] api.api_client: API GET /notes -&amp;gt; Status: 200 | Time: 0.61s\n2026-05-07 17:21:58 [INFO    ] tests.test_notes_api: \u2705 TC-17: Notes list format PASSED\n--------------------------- Captured stderr teardown ---------------------------\n2026-05-07 17:21:58 [INFO    ] api.api_client: API DELETE /users/delete-account -&amp;gt; Status: 200 | Time: 0.61s\n2026-05-07 17:21:58 [INFO    ] fixtures.api_fixture: Test user account deleted\n&#34;}], &#34;tests/test_notes_api.py::TestNotesAPI::test_create_note_api&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_notes_api.py::TestNotesAPI::test_create_note_api&#34;, &#34;duration&#34;: &#34;00:00:02&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_notes_api.py::TestNotesAPI::test_create_note_api&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:02&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;---------------------------- Captured stderr setup -----------------------------\n2026-05-07 17:21:58 [INFO    ] api.api_client: API Client initialized: https://practice.expandtesting.com/notes/api | verify_ssl=True\n2026-05-07 17:21:58 [INFO    ] fixtures.api_fixture: API client created\n2026-05-07 17:21:59 [INFO    ] api.api_client: API POST /users/register -&amp;gt; Status: 201 | Time: 0.71s\n2026-05-07 17:21:59 [INFO    ] fixtures.api_fixture: Test user registered: capstone_1778154718976_wkdyb@expandtesting.com\n2026-05-07 17:22:00 [INFO    ] api.api_client: API POST /users/login -&amp;gt; Status: 200 | Time: 0.51s\n2026-05-07 17:22:00 [INFO    ] api.api_client: Auth token acquired successfully\n2026-05-07 17:22:00 [INFO    ] fixtures.api_fixture: Test user logged in successfully\n\n----------------------------- Captured stderr call -----------------------------\n2026-05-07 17:22:00 [INFO    ] api.api_client: API POST /notes -&amp;gt; Status: 200 | Time: 0.71s\n2026-05-07 17:22:00 [INFO    ] tests.test_notes_api: \u2705 TC-18: Create note API PASSED\n--------------------------- Captured stderr teardown ---------------------------\n2026-05-07 17:22:01 [INFO    ] api.api_client: API DELETE /users/delete-account -&amp;gt; Status: 200 | Time: 0.39s\n2026-05-07 17:22:01 [INFO    ] fixtures.api_fixture: Test user account deleted\n&#34;}], &#34;tests/test_notes_api.py::TestNotesAPI::test_get_note_by_id&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_notes_api.py::TestNotesAPI::test_get_note_by_id&#34;, &#34;duration&#34;: &#34;00:00:03&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_notes_api.py::TestNotesAPI::test_get_note_by_id&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:03&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;---------------------------- Captured stderr setup -----------------------------\n2026-05-07 17:22:01 [INFO    ] api.api_client: API Client initialized: https://practice.expandtesting.com/notes/api | verify_ssl=True\n2026-05-07 17:22:01 [INFO    ] fixtures.api_fixture: API client created\n2026-05-07 17:22:02 [INFO    ] api.api_client: API POST /users/register -&amp;gt; Status: 201 | Time: 0.87s\n2026-05-07 17:22:02 [INFO    ] fixtures.api_fixture: Test user registered: capstone_1778154721313_ueudh@expandtesting.com\n2026-05-07 17:22:02 [INFO    ] api.api_client: API POST /users/login -&amp;gt; Status: 200 | Time: 0.47s\n2026-05-07 17:22:02 [INFO    ] api.api_client: Auth token acquired successfully\n2026-05-07 17:22:02 [INFO    ] fixtures.api_fixture: Test user logged in successfully\n\n----------------------------- Captured stderr call -----------------------------\n2026-05-07 17:22:03 [INFO    ] api.api_client: API POST /notes -&amp;gt; Status: 200 | Time: 0.51s\n2026-05-07 17:22:03 [INFO    ] api.api_client: API GET /notes/69fc7ce30fadc10297dbd489 -&amp;gt; Status: 200 | Time: 0.56s\n2026-05-07 17:22:03 [INFO    ] tests.test_notes_api: \u2705 TC-19: Get note by ID PASSED\n--------------------------- Captured stderr teardown ---------------------------\n2026-05-07 17:22:04 [INFO    ] api.api_client: API DELETE /users/delete-account -&amp;gt; Status: 200 | Time: 0.35s\n2026-05-07 17:22:04 [INFO    ] fixtures.api_fixture: Test user account deleted\n&#34;}], &#34;tests/test_notes_api.py::TestNotesAPI::test_delete_note_api&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_notes_api.py::TestNotesAPI::test_delete_note_api&#34;, &#34;duration&#34;: &#34;00:00:04&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_notes_api.py::TestNotesAPI::test_delete_note_api&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:04&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;---------------------------- Captured stderr setup -----------------------------\n2026-05-07 17:22:04 [INFO    ] api.api_client: API Client initialized: https://practice.expandtesting.com/notes/api | verify_ssl=True\n2026-05-07 17:22:04 [INFO    ] fixtures.api_fixture: API client created\n2026-05-07 17:22:05 [INFO    ] api.api_client: API POST /users/register -&amp;gt; Status: 201 | Time: 1.22s\n2026-05-07 17:22:05 [INFO    ] fixtures.api_fixture: Test user registered: capstone_1778154724097_xiovk@expandtesting.com\n2026-05-07 17:22:05 [INFO    ] api.api_client: API POST /users/login -&amp;gt; Status: 200 | Time: 0.51s\n2026-05-07 17:22:05 [INFO    ] api.api_client: Auth token acquired successfully\n2026-05-07 17:22:05 [INFO    ] fixtures.api_fixture: Test user logged in successfully\n\n----------------------------- Captured stderr call -----------------------------\n2026-05-07 17:22:06 [INFO    ] api.api_client: API POST /notes -&amp;gt; Status: 200 | Time: 0.82s\n2026-05-07 17:22:06 [INFO    ] api.api_client: API DELETE /notes/69fc7ce70fadc10297dbd49d -&amp;gt; Status: 200 | Time: 0.32s\n2026-05-07 17:22:07 [INFO    ] api.api_client: API GET /notes/69fc7ce70fadc10297dbd49d -&amp;gt; Status: 404 | Time: 0.69s\n2026-05-07 17:22:07 [INFO    ] tests.test_notes_api: \u2705 TC-20: Delete note API PASSED\n--------------------------- Captured stderr teardown ---------------------------\n2026-05-07 17:22:08 [INFO    ] api.api_client: API DELETE /users/delete-account -&amp;gt; Status: 200 | Time: 0.61s\n2026-05-07 17:22:08 [INFO    ] fixtures.api_fixture: Test user account deleted\n&#34;}], &#34;tests/test_notes_api.py::TestNotesAPI::test_update_note_api&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_notes_api.py::TestNotesAPI::test_update_note_api&#34;, &#34;duration&#34;: &#34;00:00:03&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_notes_api.py::TestNotesAPI::test_update_note_api&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:03&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;---------------------------- Captured stderr setup -----------------------------\n2026-05-07 17:22:08 [INFO    ] api.api_client: API Client initialized: https://practice.expandtesting.com/notes/api | verify_ssl=True\n2026-05-07 17:22:08 [INFO    ] fixtures.api_fixture: API client created\n2026-05-07 17:22:09 [INFO    ] api.api_client: API POST /users/register -&amp;gt; Status: 201 | Time: 0.92s\n2026-05-07 17:22:09 [INFO    ] fixtures.api_fixture: Test user registered: capstone_1778154728294_yzsab@expandtesting.com\n2026-05-07 17:22:09 [INFO    ] api.api_client: API POST /users/login -&amp;gt; Status: 200 | Time: 0.61s\n2026-05-07 17:22:09 [INFO    ] api.api_client: Auth token acquired successfully\n2026-05-07 17:22:09 [INFO    ] fixtures.api_fixture: Test user logged in successfully\n\n----------------------------- Captured stderr call -----------------------------\n2026-05-07 17:22:10 [INFO    ] api.api_client: API POST /notes -&amp;gt; Status: 200 | Time: 0.34s\n2026-05-07 17:22:10 [INFO    ] api.api_client: API PUT /notes/69fc7ceb0fadc10297dbd4b2 -&amp;gt; Status: 200 | Time: 0.36s\n2026-05-07 17:22:10 [INFO    ] tests.test_notes_api: \u2705 TC-21: Update note API PASSED\n--------------------------- Captured stderr teardown ---------------------------\n2026-05-07 17:22:11 [INFO    ] api.api_client: API DELETE /users/delete-account -&amp;gt; Status: 200 | Time: 0.61s\n2026-05-07 17:22:11 [INFO    ] fixtures.api_fixture: Test user account deleted\n&#34;}], &#34;tests/test_notes_api.py::TestNotesAPI::test_get_notes_response_time&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_notes_api.py::TestNotesAPI::test_get_notes_response_time&#34;, &#34;duration&#34;: &#34;00:00:03&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_notes_api.py::TestNotesAPI::test_get_notes_response_time&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:03&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;---------------------------- Captured stderr setup -----------------------------\n2026-05-07 17:22:11 [INFO    ] api.api_client: API Client initialized: https://practice.expandtesting.com/notes/api | verify_ssl=True\n2026-05-07 17:22:11 [INFO    ] fixtures.api_fixture: API client created\n2026-05-07 17:22:12 [INFO    ] api.api_client: API POST /users/register -&amp;gt; Status: 201 | Time: 1.02s\n2026-05-07 17:22:12 [INFO    ] fixtures.api_fixture: Test user registered: capstone_1778154731162_jsgpe@expandtesting.com\n2026-05-07 17:22:12 [INFO    ] api.api_client: API POST /users/login -&amp;gt; Status: 200 | Time: 0.50s\n2026-05-07 17:22:12 [INFO    ] api.api_client: Auth token acquired successfully\n2026-05-07 17:22:12 [INFO    ] fixtures.api_fixture: Test user logged in successfully\n\n----------------------------- Captured stderr call -----------------------------\n2026-05-07 17:22:13 [INFO    ] api.api_client: API GET /notes -&amp;gt; Status: 200 | Time: 0.73s\n2026-05-07 17:22:13 [INFO    ] tests.test_notes_api: \u2705 TC-22: Response time 0.73s PASSED\n--------------------------- Captured stderr teardown ---------------------------\n2026-05-07 17:22:13 [INFO    ] api.api_client: API DELETE /users/delete-account -&amp;gt; Status: 200 | Time: 0.51s\n2026-05-07 17:22:13 [INFO    ] fixtures.api_fixture: Test user account deleted\n&#34;}], &#34;tests/test_notes_api.py::TestNotesAPI::test_create_note_response_time&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_notes_api.py::TestNotesAPI::test_create_note_response_time&#34;, &#34;duration&#34;: &#34;00:00:02&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_notes_api.py::TestNotesAPI::test_create_note_response_time&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:02&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;---------------------------- Captured stderr setup -----------------------------\n2026-05-07 17:22:13 [INFO    ] api.api_client: API Client initialized: https://practice.expandtesting.com/notes/api | verify_ssl=True\n2026-05-07 17:22:13 [INFO    ] fixtures.api_fixture: API client created\n2026-05-07 17:22:14 [INFO    ] api.api_client: API POST /users/register -&amp;gt; Status: 201 | Time: 0.80s\n2026-05-07 17:22:14 [INFO    ] fixtures.api_fixture: Test user registered: capstone_1778154733927_zzixv@expandtesting.com\n2026-05-07 17:22:15 [INFO    ] api.api_client: API POST /users/login -&amp;gt; Status: 200 | Time: 0.43s\n2026-05-07 17:22:15 [INFO    ] api.api_client: Auth token acquired successfully\n2026-05-07 17:22:15 [INFO    ] fixtures.api_fixture: Test user logged in successfully\n\n----------------------------- Captured stderr call -----------------------------\n2026-05-07 17:22:15 [INFO    ] api.api_client: API POST /notes -&amp;gt; Status: 200 | Time: 0.48s\n2026-05-07 17:22:15 [INFO    ] tests.test_notes_api: \u2705 TC-23: Create note time 0.48s PASSED\n--------------------------- Captured stderr teardown ---------------------------\n2026-05-07 17:22:16 [INFO    ] api.api_client: API DELETE /users/delete-account -&amp;gt; Status: 200 | Time: 0.61s\n2026-05-07 17:22:16 [INFO    ] fixtures.api_fixture: Test user account deleted\n&#34;}], &#34;tests/test_notes_api.py::TestNotesAPI::test_get_notes_without_auth&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_notes_api.py::TestNotesAPI::test_get_notes_without_auth&#34;, &#34;duration&#34;: &#34;511 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_notes_api.py::TestNotesAPI::test_get_notes_without_auth&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;511 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;---------------------------- Captured stderr setup -----------------------------\n2026-05-07 17:22:16 [INFO    ] api.api_client: API Client initialized: https://practice.expandtesting.com/notes/api | verify_ssl=True\n2026-05-07 17:22:16 [INFO    ] fixtures.api_fixture: API client created\n\n----------------------------- Captured stderr call -----------------------------\n2026-05-07 17:22:16 [INFO    ] api.api_client: API GET /notes -&amp;gt; Status: 401 | Time: 0.51s\n2026-05-07 17:22:16 [INFO    ] tests.test_notes_api: \u2705 TC-24: Unauthorized access PASSED\n&#34;}], &#34;tests/test_notes_api.py::TestNotesAPI::test_delete_nonexistent_note&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_notes_api.py::TestNotesAPI::test_delete_nonexistent_note&#34;, &#34;duration&#34;: &#34;00:00:03&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_notes_api.py::TestNotesAPI::test_delete_nonexistent_note&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:03&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;---------------------------- Captured stderr setup -----------------------------\n2026-05-07 17:22:16 [INFO    ] api.api_client: API Client initialized: https://practice.expandtesting.com/notes/api | verify_ssl=True\n2026-05-07 17:22:16 [INFO    ] fixtures.api_fixture: API client created\n2026-05-07 17:22:17 [INFO    ] api.api_client: API POST /users/register -&amp;gt; Status: 201 | Time: 1.12s\n2026-05-07 17:22:17 [INFO    ] fixtures.api_fixture: Test user registered: capstone_1778154736790_feofi@expandtesting.com\n2026-05-07 17:22:18 [INFO    ] api.api_client: API POST /users/login -&amp;gt; Status: 200 | Time: 0.61s\n2026-05-07 17:22:18 [INFO    ] api.api_client: Auth token acquired successfully\n2026-05-07 17:22:18 [INFO    ] fixtures.api_fixture: Test user logged in successfully\n\n----------------------------- Captured stderr call -----------------------------\n2026-05-07 17:22:19 [INFO    ] api.api_client: API DELETE /notes/000000000000000000000000 -&amp;gt; Status: 404 | Time: 0.50s\n2026-05-07 17:22:19 [INFO    ] tests.test_notes_api: \u2705 TC-25: Delete non-existent note PASSED\n--------------------------- Captured stderr teardown ---------------------------\n2026-05-07 17:22:19 [INFO    ] api.api_client: API DELETE /users/delete-account -&amp;gt; Status: 200 | Time: 0.40s\n2026-05-07 17:22:19 [INFO    ] fixtures.api_fixture: Test user account deleted\n&#34;}], &#34;tests/test_notes_api.py::TestNotesAPI::test_note_response_schema&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_notes_api.py::TestNotesAPI::test_note_response_schema&#34;, &#34;duration&#34;: &#34;00:00:02&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_notes_api.py::TestNotesAPI::test_note_response_schema&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:02&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;---------------------------- Captured stderr setup -----------------------------\n2026-05-07 17:22:19 [INFO    ] api.api_client: API Client initialized: https://practice.expandtesting.com/notes/api | verify_ssl=True\n2026-05-07 17:22:19 [INFO    ] fixtures.api_fixture: API client created\n2026-05-07 17:22:20 [INFO    ] api.api_client: API POST /users/register -&amp;gt; Status: 201 | Time: 0.61s\n2026-05-07 17:22:20 [INFO    ] fixtures.api_fixture: Test user registered: capstone_1778154739452_fmaif@expandtesting.com\n2026-05-07 17:22:20 [INFO    ] api.api_client: API POST /users/login -&amp;gt; Status: 200 | Time: 0.42s\n2026-05-07 17:22:20 [INFO    ] api.api_client: Auth token acquired successfully\n2026-05-07 17:22:20 [INFO    ] fixtures.api_fixture: Test user logged in successfully\n\n----------------------------- Captured stderr call -----------------------------\n2026-05-07 17:22:20 [INFO    ] api.api_client: API POST /notes -&amp;gt; Status: 200 | Time: 0.39s\n2026-05-07 17:22:20 [INFO    ] tests.test_notes_api: \u2705 TC-26: Response schema PASSED\n--------------------------- Captured stderr teardown ---------------------------\n2026-05-07 17:22:21 [INFO    ] api.api_client: API DELETE /users/delete-account -&amp;gt; Status: 200 | Time: 0.51s\n2026-05-07 17:22:21 [INFO    ] fixtures.api_fixture: Test user account deleted\n&#34;}], &#34;tests/test_notes_ui.py::TestNotesUI::test_create_note_home_category&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_notes_ui.py::TestNotesUI::test_create_note_home_category&#34;, &#34;duration&#34;: &#34;00:00:15&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_notes_ui.py::TestNotesUI::test_create_note_home_category&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:15&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;---------------------------- Captured stderr setup -----------------------------\n2026-05-07 17:22:21 [INFO    ] fixtures.conftest: ============================================================\n2026-05-07 17:22:21 [INFO    ] fixtures.conftest: STARTING TEST: test_create_note_home_category\n2026-05-07 17:22:21 [INFO    ] fixtures.conftest: ============================================================\n2026-05-07 17:22:21 [INFO    ] fixtures.driver_fixture: Creating chrome driver (headless=False)\n2026-05-07 17:22:23 [INFO    ] fixtures.driver_fixture: Chrome driver created successfully\n2026-05-07 17:22:23 [INFO    ] api.api_client: API Client initialized: https://practice.expandtesting.com/notes/api | verify_ssl=True\n2026-05-07 17:22:23 [INFO    ] api.api_client: API POST /users/register -&amp;gt; Status: 201 | Time: 0.65s\n2026-05-07 17:22:24 [INFO    ] api.api_client: API POST /users/login -&amp;gt; Status: 200 | Time: 0.47s\n2026-05-07 17:22:24 [INFO    ] api.api_client: Auth token acquired successfully\n2026-05-07 17:22:26 [INFO    ] pages.base_page: Navigated to: https://practice.expandtesting.com/notes/app/login\n2026-05-07 17:22:26 [INFO    ] pages.login_page: Navigated to Login page\n2026-05-07 17:22:27 [INFO    ] pages.base_page: Typed text into: (&amp;#x27;css selector&amp;#x27;, &amp;quot;input[data-testid=&amp;#x27;login-email&amp;#x27;]&amp;quot;)\n2026-05-07 17:22:27 [INFO    ] pages.login_page: Entered email: ui_test_1778154743331_kampc@expandtesting.com\n2026-05-07 17:22:27 [INFO    ] pages.base_page: Typed text into: (&amp;#x27;css selector&amp;#x27;, &amp;quot;input[data-testid=&amp;#x27;login-password&amp;#x27;]&amp;quot;)\n2026-05-07 17:22:27 [INFO    ] pages.login_page: Entered password: ****\n2026-05-07 17:22:28 [WARNING ] pages.base_page: Click intercepted on attempt 1, trying JavaScript click...\n2026-05-07 17:22:28 [INFO    ] pages.base_page: JS-clicked element: (&amp;#x27;css selector&amp;#x27;, &amp;quot;button[data-testid=&amp;#x27;login-submit&amp;#x27;]&amp;quot;)\n2026-05-07 17:22:28 [INFO    ] pages.login_page: Clicked Login button\n2026-05-07 17:22:28 [INFO    ] pages.login_page: Login attempted with email: ui_test_1778154743331_kampc@expandtesting.com\n\n------------------------------ Captured log setup ------------------------------\nINFO     WDM:logger.py:11 ====== WebDriver manager ======\nINFO     WDM:logger.py:11 Get LATEST chromedriver version for google-chrome\nINFO     WDM:logger.py:11 Get LATEST chromedriver version for google-chrome\nINFO     WDM:logger.py:11 Driver [C:\\Users\\chitt\\.wdm\\drivers\\chromedriver\\win64\\148.0.7778.97\\chromedriver-win32/THIRD_PARTY_NOTICES.chromedriver] found in cache\n\n----------------------------- Captured stderr call -----------------------------\n2026-05-07 17:22:30 [WARNING ] pages.base_page: Click intercepted on attempt 1, trying JavaScript click...\n2026-05-07 17:22:30 [INFO    ] pages.base_page: JS-clicked element: (&amp;#x27;css selector&amp;#x27;, &amp;quot;[data-testid=&amp;#x27;add-new-note&amp;#x27;]&amp;quot;)\n2026-05-07 17:22:30 [INFO    ] pages.notes_page: Clicked Add New Note\n2026-05-07 17:22:31 [INFO    ] pages.base_page: Typed text into: (&amp;#x27;css selector&amp;#x27;, &amp;quot;[data-testid=&amp;#x27;note-title&amp;#x27;]&amp;quot;)\n2026-05-07 17:22:32 [INFO    ] pages.base_page: Typed text into: (&amp;#x27;css selector&amp;#x27;, &amp;quot;[data-testid=&amp;#x27;note-description&amp;#x27;]&amp;quot;)\n2026-05-07 17:22:32 [INFO    ] pages.base_page: Clicked element: (&amp;#x27;css selector&amp;#x27;, &amp;quot;[data-testid=&amp;#x27;note-submit&amp;#x27;]&amp;quot;)\n2026-05-07 17:22:32 [INFO    ] pages.notes_page: Note created: &amp;#x27;AutoTest - Universal upward-trending open architecture&amp;#x27; [Home]\n2026-05-07 17:22:34 [INFO    ] pages.notes_page: Found 1 notes on dashboard\n2026-05-07 17:22:34 [INFO    ] pages.notes_page: Note &amp;#x27;AutoTest - Universal upward-trending open architecture&amp;#x27; displayed: True\n2026-05-07 17:22:34 [INFO    ] tests.test_notes_ui: \u2705 TC-09: Create Home note PASSED\n--------------------------- Captured stderr teardown ---------------------------\n2026-05-07 17:22:34 [INFO    ] api.api_client: API DELETE /users/delete-account -&amp;gt; Status: 200 | Time: 0.35s\n2026-05-07 17:22:34 [INFO    ] fixtures.api_fixture: Test user account deleted\n2026-05-07 17:22:36 [INFO    ] fixtures.conftest: Driver closed for: test_create_note_home_category\n&#34;}], &#34;tests/test_notes_ui.py::TestNotesUI::test_create_note_work_category&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_notes_ui.py::TestNotesUI::test_create_note_work_category&#34;, &#34;duration&#34;: &#34;00:00:15&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_notes_ui.py::TestNotesUI::test_create_note_work_category&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:15&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;---------------------------- Captured stderr setup -----------------------------\n2026-05-07 17:22:40 [INFO    ] fixtures.conftest: ============================================================\n2026-05-07 17:22:40 [INFO    ] fixtures.conftest: STARTING TEST: test_create_note_work_category\n2026-05-07 17:22:40 [INFO    ] fixtures.conftest: ============================================================\n2026-05-07 17:22:40 [INFO    ] fixtures.driver_fixture: Creating chrome driver (headless=False)\n2026-05-07 17:22:42 [INFO    ] fixtures.driver_fixture: Chrome driver created successfully\n2026-05-07 17:22:42 [INFO    ] api.api_client: API Client initialized: https://practice.expandtesting.com/notes/api | verify_ssl=True\n2026-05-07 17:22:43 [INFO    ] api.api_client: API POST /users/register -&amp;gt; Status: 201 | Time: 0.75s\n2026-05-07 17:22:44 [INFO    ] api.api_client: API POST /users/login -&amp;gt; Status: 200 | Time: 0.41s\n2026-05-07 17:22:44 [INFO    ] api.api_client: Auth token acquired successfully\n2026-05-07 17:22:46 [INFO    ] pages.base_page: Navigated to: https://practice.expandtesting.com/notes/app/login\n2026-05-07 17:22:46 [INFO    ] pages.login_page: Navigated to Login page\n2026-05-07 17:22:46 [INFO    ] pages.base_page: Typed text into: (&amp;#x27;css selector&amp;#x27;, &amp;quot;input[data-testid=&amp;#x27;login-email&amp;#x27;]&amp;quot;)\n2026-05-07 17:22:46 [INFO    ] pages.login_page: Entered email: ui_test_1778154762961_swntu@expandtesting.com\n2026-05-07 17:22:47 [INFO    ] pages.base_page: Typed text into: (&amp;#x27;css selector&amp;#x27;, &amp;quot;input[data-testid=&amp;#x27;login-password&amp;#x27;]&amp;quot;)\n2026-05-07 17:22:47 [INFO    ] pages.login_page: Entered password: ****\n2026-05-07 17:22:48 [WARNING ] pages.base_page: Click intercepted on attempt 1, trying JavaScript click...\n2026-05-07 17:22:48 [INFO    ] pages.base_page: JS-clicked element: (&amp;#x27;css selector&amp;#x27;, &amp;quot;button[data-testid=&amp;#x27;login-submit&amp;#x27;]&amp;quot;)\n2026-05-07 17:22:48 [INFO    ] pages.login_page: Clicked Login button\n2026-05-07 17:22:48 [INFO    ] pages.login_page: Login attempted with email: ui_test_1778154762961_swntu@expandtesting.com\n\n------------------------------ Captured log setup ------------------------------\nINFO     WDM:logger.py:11 ====== WebDriver manager ======\nINFO     WDM:logger.py:11 Get LATEST chromedriver version for google-chrome\nINFO     WDM:logger.py:11 Get LATEST chromedriver version for google-chrome\nINFO     WDM:logger.py:11 Driver [C:\\Users\\chitt\\.wdm\\drivers\\chromedriver\\win64\\148.0.7778.97\\chromedriver-win32/THIRD_PARTY_NOTICES.chromedriver] found in cache\n\n----------------------------- Captured stderr call -----------------------------\n2026-05-07 17:22:50 [WARNING ] pages.base_page: Click intercepted on attempt 1, trying JavaScript click...\n2026-05-07 17:22:50 [INFO    ] pages.base_page: JS-clicked element: (&amp;#x27;css selector&amp;#x27;, &amp;quot;[data-testid=&amp;#x27;add-new-note&amp;#x27;]&amp;quot;)\n2026-05-07 17:22:50 [INFO    ] pages.notes_page: Clicked Add New Note\n2026-05-07 17:22:51 [INFO    ] pages.base_page: Typed text into: (&amp;#x27;css selector&amp;#x27;, &amp;quot;[data-testid=&amp;#x27;note-title&amp;#x27;]&amp;quot;)\n2026-05-07 17:22:51 [INFO    ] pages.base_page: Typed text into: (&amp;#x27;css selector&amp;#x27;, &amp;quot;[data-testid=&amp;#x27;note-description&amp;#x27;]&amp;quot;)\n2026-05-07 17:22:51 [INFO    ] pages.base_page: Clicked element: (&amp;#x27;css selector&amp;#x27;, &amp;quot;[data-testid=&amp;#x27;note-submit&amp;#x27;]&amp;quot;)\n2026-05-07 17:22:51 [INFO    ] pages.notes_page: Note created: &amp;#x27;AutoTest - Function-based zero administration protocol&amp;#x27; [Work]\n2026-05-07 17:22:53 [INFO    ] pages.notes_page: Found 1 notes on dashboard\n2026-05-07 17:22:53 [INFO    ] pages.notes_page: Note &amp;#x27;AutoTest - Function-based zero administration protocol&amp;#x27; displayed: True\n2026-05-07 17:22:53 [INFO    ] tests.test_notes_ui: \u2705 TC-10: Create Work note PASSED\n--------------------------- Captured stderr teardown ---------------------------\n2026-05-07 17:22:54 [INFO    ] api.api_client: API DELETE /users/delete-account -&amp;gt; Status: 200 | Time: 0.33s\n2026-05-07 17:22:54 [INFO    ] fixtures.api_fixture: Test user account deleted\n2026-05-07 17:22:56 [INFO    ] fixtures.conftest: Driver closed for: test_create_note_work_category\n&#34;}], &#34;tests/test_notes_ui.py::TestNotesUI::test_create_note_personal_category&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_notes_ui.py::TestNotesUI::test_create_note_personal_category&#34;, &#34;duration&#34;: &#34;00:00:17&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_notes_ui.py::TestNotesUI::test_create_note_personal_category&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:17&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;---------------------------- Captured stderr setup -----------------------------\n2026-05-07 17:23:00 [INFO    ] fixtures.conftest: ============================================================\n2026-05-07 17:23:00 [INFO    ] fixtures.conftest: STARTING TEST: test_create_note_personal_category\n2026-05-07 17:23:00 [INFO    ] fixtures.conftest: ============================================================\n2026-05-07 17:23:00 [INFO    ] fixtures.driver_fixture: Creating chrome driver (headless=False)\n2026-05-07 17:23:02 [INFO    ] fixtures.driver_fixture: Chrome driver created successfully\n2026-05-07 17:23:02 [INFO    ] api.api_client: API Client initialized: https://practice.expandtesting.com/notes/api | verify_ssl=True\n2026-05-07 17:23:03 [INFO    ] api.api_client: API POST /users/register -&amp;gt; Status: 201 | Time: 0.96s\n2026-05-07 17:23:03 [INFO    ] api.api_client: API POST /users/login -&amp;gt; Status: 200 | Time: 0.45s\n2026-05-07 17:23:03 [INFO    ] api.api_client: Auth token acquired successfully\n2026-05-07 17:23:06 [INFO    ] pages.base_page: Navigated to: https://practice.expandtesting.com/notes/app/login\n2026-05-07 17:23:06 [INFO    ] pages.login_page: Navigated to Login page\n2026-05-07 17:23:06 [INFO    ] pages.base_page: Typed text into: (&amp;#x27;css selector&amp;#x27;, &amp;quot;input[data-testid=&amp;#x27;login-email&amp;#x27;]&amp;quot;)\n2026-05-07 17:23:06 [INFO    ] pages.login_page: Entered email: ui_test_1778154782169_kjdnl@expandtesting.com\n2026-05-07 17:23:06 [INFO    ] pages.base_page: Typed text into: (&amp;#x27;css selector&amp;#x27;, &amp;quot;input[data-testid=&amp;#x27;login-password&amp;#x27;]&amp;quot;)\n2026-05-07 17:23:06 [INFO    ] pages.login_page: Entered password: ****\n2026-05-07 17:23:07 [WARNING ] pages.base_page: Click intercepted on attempt 1, trying JavaScript click...\n2026-05-07 17:23:07 [INFO    ] pages.base_page: JS-clicked element: (&amp;#x27;css selector&amp;#x27;, &amp;quot;button[data-testid=&amp;#x27;login-submit&amp;#x27;]&amp;quot;)\n2026-05-07 17:23:07 [INFO    ] pages.login_page: Clicked Login button\n2026-05-07 17:23:07 [INFO    ] pages.login_page: Login attempted with email: ui_test_1778154782169_kjdnl@expandtesting.com\n\n------------------------------ Captured log setup ------------------------------\nINFO     WDM:logger.py:11 ====== WebDriver manager ======\nINFO     WDM:logger.py:11 Get LATEST chromedriver version for google-chrome\nINFO     WDM:logger.py:11 Get LATEST chromedriver version for google-chrome\nINFO     WDM:logger.py:11 Driver [C:\\Users\\chitt\\.wdm\\drivers\\chromedriver\\win64\\148.0.7778.97\\chromedriver-win32/THIRD_PARTY_NOTICES.chromedriver] found in cache\n\n----------------------------- Captured stderr call -----------------------------\n2026-05-07 17:23:09 [WARNING ] pages.base_page: Click intercepted on attempt 1, trying JavaScript click...\n2026-05-07 17:23:09 [INFO    ] pages.base_page: JS-clicked element: (&amp;#x27;css selector&amp;#x27;, &amp;quot;[data-testid=&amp;#x27;add-new-note&amp;#x27;]&amp;quot;)\n2026-05-07 17:23:09 [INFO    ] pages.notes_page: Clicked Add New Note\n2026-05-07 17:23:11 [INFO    ] pages.base_page: Typed text into: (&amp;#x27;css selector&amp;#x27;, &amp;quot;[data-testid=&amp;#x27;note-title&amp;#x27;]&amp;quot;)\n2026-05-07 17:23:11 [INFO    ] pages.base_page: Typed text into: (&amp;#x27;css selector&amp;#x27;, &amp;quot;[data-testid=&amp;#x27;note-description&amp;#x27;]&amp;quot;)\n2026-05-07 17:23:11 [INFO    ] pages.base_page: Clicked element: (&amp;#x27;css selector&amp;#x27;, &amp;quot;[data-testid=&amp;#x27;note-submit&amp;#x27;]&amp;quot;)\n2026-05-07 17:23:11 [INFO    ] pages.notes_page: Note created: &amp;#x27;AutoTest - Fundamental 24hour data-warehouse&amp;#x27; [Personal]\n2026-05-07 17:23:14 [INFO    ] pages.notes_page: Found 1 notes on dashboard\n2026-05-07 17:23:14 [INFO    ] pages.notes_page: Note &amp;#x27;AutoTest - Fundamental 24hour data-warehouse&amp;#x27; displayed: True\n2026-05-07 17:23:14 [INFO    ] tests.test_notes_ui: \u2705 TC-11: Create Personal note PASSED\n--------------------------- Captured stderr teardown ---------------------------\n2026-05-07 17:23:14 [INFO    ] api.api_client: API DELETE /users/delete-account -&amp;gt; Status: 200 | Time: 0.60s\n2026-05-07 17:23:14 [INFO    ] fixtures.api_fixture: Test user account deleted\n2026-05-07 17:23:16 [INFO    ] fixtures.conftest: Driver closed for: test_create_note_personal_category\n&#34;}], &#34;tests/test_notes_ui.py::TestNotesUI::test_note_appears_instantly_after_creation&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_notes_ui.py::TestNotesUI::test_note_appears_instantly_after_creation&#34;, &#34;duration&#34;: &#34;00:00:25&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_notes_ui.py::TestNotesUI::test_note_appears_instantly_after_creation&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:25&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;---------------------------- Captured stderr setup -----------------------------\n2026-05-07 17:23:20 [INFO    ] fixtures.conftest: ============================================================\n2026-05-07 17:23:20 [INFO    ] fixtures.conftest: STARTING TEST: test_note_appears_instantly_after_creation\n2026-05-07 17:23:20 [INFO    ] fixtures.conftest: ============================================================\n2026-05-07 17:23:20 [INFO    ] fixtures.driver_fixture: Creating chrome driver (headless=False)\n2026-05-07 17:23:22 [INFO    ] fixtures.driver_fixture: Chrome driver created successfully\n2026-05-07 17:23:22 [INFO    ] api.api_client: API Client initialized: https://practice.expandtesting.com/notes/api | verify_ssl=True\n2026-05-07 17:23:23 [INFO    ] api.api_client: API POST /users/register -&amp;gt; Status: 201 | Time: 0.60s\n2026-05-07 17:23:23 [INFO    ] api.api_client: API POST /users/login -&amp;gt; Status: 200 | Time: 0.41s\n2026-05-07 17:23:23 [INFO    ] api.api_client: Auth token acquired successfully\n2026-05-07 17:23:26 [INFO    ] pages.base_page: Navigated to: https://practice.expandtesting.com/notes/app/login\n2026-05-07 17:23:26 [INFO    ] pages.login_page: Navigated to Login page\n2026-05-07 17:23:26 [INFO    ] pages.base_page: Typed text into: (&amp;#x27;css selector&amp;#x27;, &amp;quot;input[data-testid=&amp;#x27;login-email&amp;#x27;]&amp;quot;)\n2026-05-07 17:23:26 [INFO    ] pages.login_page: Entered email: ui_test_1778154802754_ihhsv@expandtesting.com\n2026-05-07 17:23:26 [INFO    ] pages.base_page: Typed text into: (&amp;#x27;css selector&amp;#x27;, &amp;quot;input[data-testid=&amp;#x27;login-password&amp;#x27;]&amp;quot;)\n2026-05-07 17:23:26 [INFO    ] pages.login_page: Entered password: ****\n2026-05-07 17:23:27 [WARNING ] pages.base_page: Click intercepted on attempt 1, trying JavaScript click...\n2026-05-07 17:23:27 [INFO    ] pages.base_page: JS-clicked element: (&amp;#x27;css selector&amp;#x27;, &amp;quot;button[data-testid=&amp;#x27;login-submit&amp;#x27;]&amp;quot;)\n2026-05-07 17:23:27 [INFO    ] pages.login_page: Clicked Login button\n2026-05-07 17:23:27 [INFO    ] pages.login_page: Login attempted with email: ui_test_1778154802754_ihhsv@expandtesting.com\n\n------------------------------ Captured log setup ------------------------------\nINFO     WDM:logger.py:11 ====== WebDriver manager ======\nINFO     WDM:logger.py:11 Get LATEST chromedriver version for google-chrome\nINFO     WDM:logger.py:11 Get LATEST chromedriver version for google-chrome\nINFO     WDM:logger.py:11 Driver [C:\\Users\\chitt\\.wdm\\drivers\\chromedriver\\win64\\148.0.7778.97\\chromedriver-win32/THIRD_PARTY_NOTICES.chromedriver] found in cache\n\n----------------------------- Captured stderr call -----------------------------\n2026-05-07 17:23:38 [WARNING ] pages.base_page: No elements found for: (&amp;#x27;css selector&amp;#x27;, &amp;quot;[data-testid=&amp;#x27;note-card&amp;#x27;]&amp;quot;)\n2026-05-07 17:23:38 [INFO    ] pages.notes_page: Note count: 0\n2026-05-07 17:23:39 [WARNING ] pages.base_page: Click intercepted on attempt 1, trying JavaScript click...\n2026-05-07 17:23:39 [INFO    ] pages.base_page: JS-clicked element: (&amp;#x27;css selector&amp;#x27;, &amp;quot;[data-testid=&amp;#x27;add-new-note&amp;#x27;]&amp;quot;)\n2026-05-07 17:23:39 [INFO    ] pages.notes_page: Clicked Add New Note\n2026-05-07 17:23:40 [INFO    ] pages.base_page: Typed text into: (&amp;#x27;css selector&amp;#x27;, &amp;quot;[data-testid=&amp;#x27;note-title&amp;#x27;]&amp;quot;)\n2026-05-07 17:23:40 [INFO    ] pages.base_page: Typed text into: (&amp;#x27;css selector&amp;#x27;, &amp;quot;[data-testid=&amp;#x27;note-description&amp;#x27;]&amp;quot;)\n2026-05-07 17:23:40 [INFO    ] pages.base_page: Clicked element: (&amp;#x27;css selector&amp;#x27;, &amp;quot;[data-testid=&amp;#x27;note-submit&amp;#x27;]&amp;quot;)\n2026-05-07 17:23:40 [INFO    ] pages.notes_page: Note created: &amp;#x27;AutoTest - Open-source tangible Local Area Network&amp;#x27; [Home]\n2026-05-07 17:23:43 [INFO    ] pages.notes_page: Note count: 1\n2026-05-07 17:23:43 [INFO    ] tests.test_notes_ui: \u2705 TC-12: Instant note display PASSED\n--------------------------- Captured stderr teardown ---------------------------\n2026-05-07 17:23:43 [INFO    ] api.api_client: API DELETE /users/delete-account -&amp;gt; Status: 200 | Time: 0.43s\n2026-05-07 17:23:43 [INFO    ] fixtures.api_fixture: Test user account deleted\n2026-05-07 17:23:45 [INFO    ] fixtures.conftest: Driver closed for: test_note_appears_instantly_after_creation\n&#34;}], &#34;tests/test_notes_ui.py::TestNotesUI::test_multiple_notes_creation&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_notes_ui.py::TestNotesUI::test_multiple_notes_creation&#34;, &#34;duration&#34;: &#34;00:00:28&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_notes_ui.py::TestNotesUI::test_multiple_notes_creation&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:28&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;---------------------------- Captured stderr setup -----------------------------\n2026-05-07 17:23:49 [INFO    ] fixtures.conftest: ============================================================\n2026-05-07 17:23:49 [INFO    ] fixtures.conftest: STARTING TEST: test_multiple_notes_creation\n2026-05-07 17:23:49 [INFO    ] fixtures.conftest: ============================================================\n2026-05-07 17:23:49 [INFO    ] fixtures.driver_fixture: Creating chrome driver (headless=False)\n2026-05-07 17:23:51 [INFO    ] fixtures.driver_fixture: Chrome driver created successfully\n2026-05-07 17:23:51 [INFO    ] api.api_client: API Client initialized: https://practice.expandtesting.com/notes/api | verify_ssl=True\n2026-05-07 17:23:52 [INFO    ] api.api_client: API POST /users/register -&amp;gt; Status: 201 | Time: 0.61s\n2026-05-07 17:23:53 [INFO    ] api.api_client: API POST /users/login -&amp;gt; Status: 200 | Time: 0.65s\n2026-05-07 17:23:53 [INFO    ] api.api_client: Auth token acquired successfully\n2026-05-07 17:23:55 [INFO    ] pages.base_page: Navigated to: https://practice.expandtesting.com/notes/app/login\n2026-05-07 17:23:55 [INFO    ] pages.login_page: Navigated to Login page\n2026-05-07 17:23:55 [INFO    ] pages.base_page: Typed text into: (&amp;#x27;css selector&amp;#x27;, &amp;quot;input[data-testid=&amp;#x27;login-email&amp;#x27;]&amp;quot;)\n2026-05-07 17:23:55 [INFO    ] pages.login_page: Entered email: ui_test_1778154831772_jfsqj@expandtesting.com\n2026-05-07 17:23:56 [INFO    ] pages.base_page: Typed text into: (&amp;#x27;css selector&amp;#x27;, &amp;quot;input[data-testid=&amp;#x27;login-password&amp;#x27;]&amp;quot;)\n2026-05-07 17:23:56 [INFO    ] pages.login_page: Entered password: ****\n2026-05-07 17:23:57 [WARNING ] pages.base_page: Click intercepted on attempt 1, trying JavaScript click...\n2026-05-07 17:23:57 [INFO    ] pages.base_page: JS-clicked element: (&amp;#x27;css selector&amp;#x27;, &amp;quot;button[data-testid=&amp;#x27;login-submit&amp;#x27;]&amp;quot;)\n2026-05-07 17:23:57 [INFO    ] pages.login_page: Clicked Login button\n2026-05-07 17:23:57 [INFO    ] pages.login_page: Login attempted with email: ui_test_1778154831772_jfsqj@expandtesting.com\n\n------------------------------ Captured log setup ------------------------------\nINFO     WDM:logger.py:11 ====== WebDriver manager ======\nINFO     WDM:logger.py:11 Get LATEST chromedriver version for google-chrome\nINFO     WDM:logger.py:11 Get LATEST chromedriver version for google-chrome\nINFO     WDM:logger.py:11 Driver [C:\\Users\\chitt\\.wdm\\drivers\\chromedriver\\win64\\148.0.7778.97\\chromedriver-win32/THIRD_PARTY_NOTICES.chromedriver] found in cache\n\n----------------------------- Captured stderr call -----------------------------\n2026-05-07 17:23:59 [WARNING ] pages.base_page: Click intercepted on attempt 1, trying JavaScript click...\n2026-05-07 17:23:59 [INFO    ] pages.base_page: JS-clicked element: (&amp;#x27;xpath&amp;#x27;, &amp;quot;//button[contains(text(), &amp;#x27;Add&amp;#x27;) or contains(text(), &amp;#x27;New&amp;#x27;) or contains(@class, &amp;#x27;add&amp;#x27;)]&amp;quot;)\n2026-05-07 17:23:59 [INFO    ] pages.notes_page: Clicked Add New Note\n2026-05-07 17:24:00 [INFO    ] pages.base_page: Typed text into: (&amp;#x27;css selector&amp;#x27;, &amp;quot;[data-testid=&amp;#x27;note-title&amp;#x27;]&amp;quot;)\n2026-05-07 17:24:00 [INFO    ] pages.base_page: Typed text into: (&amp;#x27;css selector&amp;#x27;, &amp;quot;[data-testid=&amp;#x27;note-description&amp;#x27;]&amp;quot;)\n2026-05-07 17:24:00 [INFO    ] pages.base_page: Clicked element: (&amp;#x27;css selector&amp;#x27;, &amp;quot;[data-testid=&amp;#x27;note-submit&amp;#x27;]&amp;quot;)\n2026-05-07 17:24:00 [INFO    ] pages.notes_page: Note created: &amp;#x27;AutoTest - Pre-emptive client-server standardization&amp;#x27; [Personal]\n2026-05-07 17:24:04 [WARNING ] pages.base_page: Click intercepted on attempt 1, trying JavaScript click...\n2026-05-07 17:24:04 [INFO    ] pages.base_page: JS-clicked element: (&amp;#x27;css selector&amp;#x27;, &amp;quot;[data-testid=&amp;#x27;add-new-note&amp;#x27;]&amp;quot;)\n2026-05-07 17:24:04 [INFO    ] pages.notes_page: Clicked Add New Note\n2026-05-07 17:24:06 [INFO    ] pages.base_page: Typed text into: (&amp;#x27;css selector&amp;#x27;, &amp;quot;[data-testid=&amp;#x27;note-title&amp;#x27;]&amp;quot;)\n2026-05-07 17:24:06 [INFO    ] pages.base_page: Typed text into: (&amp;#x27;css selector&amp;#x27;, &amp;quot;[data-testid=&amp;#x27;note-description&amp;#x27;]&amp;quot;)\n2026-05-07 17:24:06 [INFO    ] pages.base_page: Clicked element: (&amp;#x27;css selector&amp;#x27;, &amp;quot;[data-testid=&amp;#x27;note-submit&amp;#x27;]&amp;quot;)\n2026-05-07 17:24:06 [INFO    ] pages.notes_page: Note created: &amp;#x27;AutoTest - Horizontal background definition&amp;#x27; [Personal]\n2026-05-07 17:24:10 [WARNING ] pages.base_page: Click intercepted on attempt 1, trying JavaScript click...\n2026-05-07 17:24:10 [INFO    ] pages.base_page: JS-clicked element: (&amp;#x27;css selector&amp;#x27;, &amp;quot;[data-testid=&amp;#x27;add-new-note&amp;#x27;]&amp;quot;)\n2026-05-07 17:24:10 [INFO    ] pages.notes_page: Clicked Add New Note\n2026-05-07 17:24:11 [INFO    ] pages.base_page: Typed text into: (&amp;#x27;css selector&amp;#x27;, &amp;quot;[data-testid=&amp;#x27;note-title&amp;#x27;]&amp;quot;)\n2026-05-07 17:24:11 [INFO    ] pages.base_page: Typed text into: (&amp;#x27;css selector&amp;#x27;, &amp;quot;[data-testid=&amp;#x27;note-description&amp;#x27;]&amp;quot;)\n2026-05-07 17:24:11 [INFO    ] pages.base_page: Clicked element: (&amp;#x27;css selector&amp;#x27;, &amp;quot;[data-testid=&amp;#x27;note-submit&amp;#x27;]&amp;quot;)\n2026-05-07 17:24:11 [INFO    ] pages.notes_page: Note created: &amp;#x27;AutoTest - Expanded fresh-thinking benchmark&amp;#x27; [Work]\n2026-05-07 17:24:15 [INFO    ] pages.notes_page: Found 3 notes on dashboard\n2026-05-07 17:24:15 [INFO    ] tests.test_notes_ui: \u2705 TC-13: Multiple notes creation PASSED\n--------------------------- Captured stderr teardown ---------------------------\n2026-05-07 17:24:15 [INFO    ] api.api_client: API DELETE /users/delete-account -&amp;gt; Status: 200 | Time: 0.46s\n2026-05-07 17:24:15 [INFO    ] fixtures.api_fixture: Test user account deleted\n2026-05-07 17:24:17 [INFO    ] fixtures.conftest: Driver closed for: test_multiple_notes_creation\n&#34;}], &#34;tests/test_notes_ui.py::TestNotesUI::test_delete_note_via_ui&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_notes_ui.py::TestNotesUI::test_delete_note_via_ui&#34;, &#34;duration&#34;: &#34;00:00:39&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_notes_ui.py::TestNotesUI::test_delete_note_via_ui&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:39&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;---------------------------- Captured stderr setup -----------------------------\n2026-05-07 17:24:21 [INFO    ] fixtures.conftest: ============================================================\n2026-05-07 17:24:21 [INFO    ] fixtures.conftest: STARTING TEST: test_delete_note_via_ui\n2026-05-07 17:24:21 [INFO    ] fixtures.conftest: ============================================================\n2026-05-07 17:24:21 [INFO    ] fixtures.driver_fixture: Creating chrome driver (headless=False)\n2026-05-07 17:24:23 [INFO    ] fixtures.driver_fixture: Chrome driver created successfully\n2026-05-07 17:24:23 [INFO    ] api.api_client: API Client initialized: https://practice.expandtesting.com/notes/api | verify_ssl=True\n2026-05-07 17:24:24 [INFO    ] api.api_client: API POST /users/register -&amp;gt; Status: 201 | Time: 0.85s\n2026-05-07 17:24:25 [INFO    ] api.api_client: API POST /users/login -&amp;gt; Status: 200 | Time: 0.72s\n2026-05-07 17:24:25 [INFO    ] api.api_client: Auth token acquired successfully\n2026-05-07 17:24:27 [INFO    ] pages.base_page: Navigated to: https://practice.expandtesting.com/notes/app/login\n2026-05-07 17:24:27 [INFO    ] pages.login_page: Navigated to Login page\n2026-05-07 17:24:28 [INFO    ] pages.base_page: Typed text into: (&amp;#x27;css selector&amp;#x27;, &amp;quot;input[data-testid=&amp;#x27;login-email&amp;#x27;]&amp;quot;)\n2026-05-07 17:24:28 [INFO    ] pages.login_page: Entered email: ui_test_1778154863635_tykiw@expandtesting.com\n2026-05-07 17:24:28 [INFO    ] pages.base_page: Typed text into: (&amp;#x27;css selector&amp;#x27;, &amp;quot;input[data-testid=&amp;#x27;login-password&amp;#x27;]&amp;quot;)\n2026-05-07 17:24:28 [INFO    ] pages.login_page: Entered password: ****\n2026-05-07 17:24:29 [WARNING ] pages.base_page: Click intercepted on attempt 1, trying JavaScript click...\n2026-05-07 17:24:29 [INFO    ] pages.base_page: JS-clicked element: (&amp;#x27;css selector&amp;#x27;, &amp;quot;button[data-testid=&amp;#x27;login-submit&amp;#x27;]&amp;quot;)\n2026-05-07 17:24:29 [INFO    ] pages.login_page: Clicked Login button\n2026-05-07 17:24:29 [INFO    ] pages.login_page: Login attempted with email: ui_test_1778154863635_tykiw@expandtesting.com\n\n------------------------------ Captured log setup ------------------------------\nINFO     WDM:logger.py:11 ====== WebDriver manager ======\nINFO     WDM:logger.py:11 Get LATEST chromedriver version for google-chrome\nINFO     WDM:logger.py:11 Get LATEST chromedriver version for google-chrome\nINFO     WDM:logger.py:11 Driver [C:\\Users\\chitt\\.wdm\\drivers\\chromedriver\\win64\\148.0.7778.97\\chromedriver-win32/THIRD_PARTY_NOTICES.chromedriver] found in cache\n\n----------------------------- Captured stderr call -----------------------------\n2026-05-07 17:24:31 [WARNING ] pages.base_page: Click intercepted on attempt 1, trying JavaScript click...\n2026-05-07 17:24:31 [INFO    ] pages.base_page: JS-clicked element: (&amp;#x27;css selector&amp;#x27;, &amp;quot;[data-testid=&amp;#x27;add-new-note&amp;#x27;]&amp;quot;)\n2026-05-07 17:24:31 [INFO    ] pages.notes_page: Clicked Add New Note\n2026-05-07 17:24:32 [INFO    ] pages.base_page: Typed text into: (&amp;#x27;css selector&amp;#x27;, &amp;quot;[data-testid=&amp;#x27;note-title&amp;#x27;]&amp;quot;)\n2026-05-07 17:24:32 [INFO    ] pages.base_page: Typed text into: (&amp;#x27;css selector&amp;#x27;, &amp;quot;[data-testid=&amp;#x27;note-description&amp;#x27;]&amp;quot;)\n2026-05-07 17:24:32 [INFO    ] pages.base_page: Clicked element: (&amp;#x27;css selector&amp;#x27;, &amp;quot;[data-testid=&amp;#x27;note-submit&amp;#x27;]&amp;quot;)\n2026-05-07 17:24:32 [INFO    ] pages.notes_page: Note created: &amp;#x27;AutoTest - Persistent discrete Graphic Interface&amp;#x27; [Home]\n2026-05-07 17:24:34 [INFO    ] pages.notes_page: Found 1 notes on dashboard\n2026-05-07 17:24:34 [INFO    ] pages.notes_page: Note &amp;#x27;AutoTest - Persistent discrete Graphic Interface&amp;#x27; displayed: True\n2026-05-07 17:24:35 [WARNING ] pages.base_page: Click intercepted on attempt 1, trying JavaScript click...\n2026-05-07 17:24:35 [INFO    ] pages.base_page: JS-clicked element: (&amp;#x27;xpath&amp;#x27;, &amp;quot;//*[@data-testid=&amp;#x27;note-card&amp;#x27; and .//*[@data-testid=&amp;#x27;note-card-title&amp;#x27; and normalize-space()=&amp;#x27;AutoTest - Persistent discrete Graphic Interface&amp;#x27;]]//*[@data-testid=&amp;#x27;note-delete&amp;#x27;]&amp;quot;)\n2026-05-07 17:24:35 [INFO    ] pages.base_page: Clicked element: (&amp;#x27;xpath&amp;#x27;, &amp;quot;//button[@data-testid=&amp;#x27;note-delete-confirm&amp;#x27;]&amp;quot;)\n2026-05-07 17:24:46 [INFO    ] pages.base_page: Element disappeared: (&amp;#x27;xpath&amp;#x27;, &amp;quot;//*[@data-testid=&amp;#x27;note-card&amp;#x27; and .//*[@data-testid=&amp;#x27;note-card-title&amp;#x27; and normalize-space()=&amp;#x27;AutoTest - Persistent discrete Graphic Interface&amp;#x27;]]&amp;quot;)\n2026-05-07 17:24:46 [INFO    ] pages.notes_page: Deleted note: &amp;#x27;AutoTest - Persistent discrete Graphic Interface&amp;#x27;\n2026-05-07 17:24:57 [WARNING ] pages.base_page: No elements found for: (&amp;#x27;css selector&amp;#x27;, &amp;quot;[data-testid=&amp;#x27;note-card-title&amp;#x27;]&amp;quot;)\n2026-05-07 17:24:57 [INFO    ] pages.notes_page: Found 0 notes on dashboard\n2026-05-07 17:24:57 [INFO    ] pages.notes_page: Note &amp;#x27;AutoTest - Persistent discrete Graphic Interface&amp;#x27; displayed: False\n2026-05-07 17:24:57 [INFO    ] tests.test_notes_ui: \u2705 TC-14: Delete note via UI PASSED\n--------------------------- Captured stderr teardown ---------------------------\n2026-05-07 17:24:58 [INFO    ] api.api_client: API DELETE /users/delete-account -&amp;gt; Status: 200 | Time: 1.18s\n2026-05-07 17:24:58 [INFO    ] fixtures.api_fixture: Test user account deleted\n2026-05-07 17:25:00 [INFO    ] fixtures.conftest: Driver closed for: test_delete_note_via_ui\n&#34;}]}, &#34;renderCollapsed&#34;: [&#34;passed&#34;], &#34;initialSort&#34;: &#34;result&#34;, &#34;title&#34;: &#34;report.html&#34;}"></div>
+    <script>
+      (function(){function r(e,n,t){function o(i,f){if(!n[i]){if(!e[i]){var c="function"==typeof require&&require;if(!f&&c)return c(i,!0);if(u)return u(i,!0);var a=new Error("Cannot find module '"+i+"'");throw a.code="MODULE_NOT_FOUND",a}var p=n[i]={exports:{}};e[i][0].call(p.exports,function(r){var n=e[i][1][r];return o(n||r)},p,p.exports,r,e,n,t)}return n[i].exports}for(var u="function"==typeof require&&require,i=0;i<t.length;i++)o(t[i]);return o}return r})()({1:[function(require,module,exports){
+const { getCollapsedCategory, setCollapsedIds } = require('./storage.js')
+
+class DataManager {
+    setManager(data) {
+        const collapsedCategories = [...getCollapsedCategory(data.renderCollapsed)]
+        const collapsedIds = []
+        const tests = Object.values(data.tests).flat().map((test, index) => {
+            const collapsed = collapsedCategories.includes(test.result.toLowerCase())
+            const id = `test_${index}`
+            if (collapsed) {
+                collapsedIds.push(id)
+            }
+            return {
+                ...test,
+                id,
+                collapsed,
+            }
+        })
+        const dataBlob = { ...data, tests }
+        this.data = { ...dataBlob }
+        this.renderData = { ...dataBlob }
+        setCollapsedIds(collapsedIds)
+    }
+
+    get allData() {
+        return { ...this.data }
+    }
+
+    resetRender() {
+        this.renderData = { ...this.data }
+    }
+
+    setRender(data) {
+        this.renderData.tests = [...data]
+    }
+
+    toggleCollapsedItem(id) {
+        this.renderData.tests = this.renderData.tests.map((test) =>
+            test.id === id ? { ...test, collapsed: !test.collapsed } : test,
+        )
+    }
+
+    set allCollapsed(collapsed) {
+        this.renderData = { ...this.renderData, tests: [...this.renderData.tests.map((test) => (
+            { ...test, collapsed }
+        ))] }
+    }
+
+    get testSubset() {
+        return [...this.renderData.tests]
+    }
+
+    get environment() {
+        return this.renderData.environment
+    }
+
+    get initialSort() {
+        return this.data.initialSort
+    }
+}
+
+module.exports = {
+    manager: new DataManager(),
+}
+
+},{"./storage.js":8}],2:[function(require,module,exports){
+const mediaViewer = require('./mediaviewer.js')
+const templateEnvRow = document.getElementById('template_environment_row')
+const templateResult = document.getElementById('template_results-table__tbody')
+
+function htmlToElements(html) {
+    const temp = document.createElement('template')
+    temp.innerHTML = html
+    return temp.content.childNodes
+}
+
+const find = (selector, elem) => {
+    if (!elem) {
+        elem = document
+    }
+    return elem.querySelector(selector)
+}
+
+const findAll = (selector, elem) => {
+    if (!elem) {
+        elem = document
+    }
+    return [...elem.querySelectorAll(selector)]
+}
+
+const dom = {
+    getStaticRow: (key, value) => {
+        const envRow = templateEnvRow.content.cloneNode(true)
+        const isObj = typeof value === 'object' && value !== null
+        const values = isObj ? Object.keys(value).map((k) => `${k}: ${value[k]}`) : null
+
+        const valuesElement = htmlToElements(
+            values ? `<ul>${values.map((val) => `<li>${val}</li>`).join('')}<ul>` : `<div>${value}</div>`)[0]
+        const td = findAll('td', envRow)
+        td[0].textContent = key
+        td[1].appendChild(valuesElement)
+
+        return envRow
+    },
+    getResultTBody: ({ testId, id, log, extras, resultsTableRow, tableHtml, result, collapsed }) => {
+        const resultBody = templateResult.content.cloneNode(true)
+        resultBody.querySelector('tbody').classList.add(result.toLowerCase())
+        resultBody.querySelector('tbody').id = testId
+        resultBody.querySelector('.collapsible').dataset.id = id
+
+        resultsTableRow.forEach((html) => {
+            const t = document.createElement('template')
+            t.innerHTML = html
+            resultBody.querySelector('.collapsible').appendChild(t.content)
+        })
+
+        if (log) {
+            // Wrap lines starting with "E" with span.error to color those lines red
+            const wrappedLog = log.replace(/^E.*$/gm, (match) => `<span class="error">${match}</span>`)
+            resultBody.querySelector('.log').innerHTML = wrappedLog
+        } else {
+            resultBody.querySelector('.log').remove()
+        }
+
+        if (collapsed) {
+            resultBody.querySelector('.collapsible > td')?.classList.add('collapsed')
+            resultBody.querySelector('.extras-row').classList.add('hidden')
+        } else {
+            resultBody.querySelector('.collapsible > td')?.classList.remove('collapsed')
+        }
+
+        const media = []
+        extras?.forEach(({ name, format_type, content }) => {
+            if (['image', 'video'].includes(format_type)) {
+                media.push({ path: content, name, format_type })
+            }
+
+            if (format_type === 'html') {
+                resultBody.querySelector('.extraHTML').insertAdjacentHTML('beforeend', `<div>${content}</div>`)
+            }
+        })
+        mediaViewer.setup(resultBody, media)
+
+        // Add custom html from the pytest_html_results_table_html hook
+        tableHtml?.forEach((item) => {
+            resultBody.querySelector('td[class="extra"]').insertAdjacentHTML('beforeend', item)
+        })
+
+        return resultBody
+    },
+}
+
+module.exports = {
+    dom,
+    htmlToElements,
+    find,
+    findAll,
+}
+
+},{"./mediaviewer.js":6}],3:[function(require,module,exports){
+const { manager } = require('./datamanager.js')
+const { doSort } = require('./sort.js')
+const storageModule = require('./storage.js')
+
+const getFilteredSubSet = (filter) =>
+    manager.allData.tests.filter(({ result }) => filter.includes(result.toLowerCase()))
+
+const doInitFilter = () => {
+    const currentFilter = storageModule.getVisible()
+    const filteredSubset = getFilteredSubSet(currentFilter)
+    manager.setRender(filteredSubset)
+}
+
+const doFilter = (type, show) => {
+    if (show) {
+        storageModule.showCategory(type)
+    } else {
+        storageModule.hideCategory(type)
+    }
+
+    const currentFilter = storageModule.getVisible()
+    const filteredSubset = getFilteredSubSet(currentFilter)
+    manager.setRender(filteredSubset)
+
+    const sortColumn = storageModule.getSort()
+    doSort(sortColumn, true)
+}
+
+module.exports = {
+    doFilter,
+    doInitFilter,
+}
+
+},{"./datamanager.js":1,"./sort.js":7,"./storage.js":8}],4:[function(require,module,exports){
+const { redraw, bindEvents, renderStatic } = require('./main.js')
+const { doInitFilter } = require('./filter.js')
+const { doInitSort } = require('./sort.js')
+const { manager } = require('./datamanager.js')
+const data = JSON.parse(document.getElementById('data-container').dataset.jsonblob)
+
+function init() {
+    manager.setManager(data)
+    doInitFilter()
+    doInitSort()
+    renderStatic()
+    redraw()
+    bindEvents()
+}
+
+init()
+
+},{"./datamanager.js":1,"./filter.js":3,"./main.js":5,"./sort.js":7}],5:[function(require,module,exports){
+const { dom, find, findAll } = require('./dom.js')
+const { manager } = require('./datamanager.js')
+const { doSort } = require('./sort.js')
+const { doFilter } = require('./filter.js')
+const {
+    getVisible,
+    getCollapsedIds,
+    setCollapsedIds,
+    getSort,
+    getSortDirection,
+    possibleFilters,
+} = require('./storage.js')
+
+const removeChildren = (node) => {
+    while (node.firstChild) {
+        node.removeChild(node.firstChild)
+    }
+}
+
+const renderStatic = () => {
+    const renderEnvironmentTable = () => {
+        const environment = manager.environment
+        const rows = Object.keys(environment).map((key) => dom.getStaticRow(key, environment[key]))
+        const table = document.getElementById('environment')
+        removeChildren(table)
+        rows.forEach((row) => table.appendChild(row))
+    }
+    renderEnvironmentTable()
+}
+
+const addItemToggleListener = (elem) => {
+    elem.addEventListener('click', ({ target }) => {
+        const id = target.parentElement.dataset.id
+        manager.toggleCollapsedItem(id)
+
+        const collapsedIds = getCollapsedIds()
+        if (collapsedIds.includes(id)) {
+            const updated = collapsedIds.filter((item) => item !== id)
+            setCollapsedIds(updated)
+        } else {
+            collapsedIds.push(id)
+            setCollapsedIds(collapsedIds)
+        }
+        redraw()
+    })
+}
+
+const renderContent = (tests) => {
+    const sortAttr = getSort(manager.initialSort)
+    const sortAsc = JSON.parse(getSortDirection())
+    const rows = tests.map(dom.getResultTBody)
+    const table = document.getElementById('results-table')
+    const tableHeader = document.getElementById('results-table-head')
+
+    const newTable = document.createElement('table')
+    newTable.id = 'results-table'
+
+    // remove all sorting classes and set the relevant
+    findAll('.sortable', tableHeader).forEach((elem) => elem.classList.remove('asc', 'desc'))
+    tableHeader.querySelector(`.sortable[data-column-type="${sortAttr}"]`)?.classList.add(sortAsc ? 'desc' : 'asc')
+    newTable.appendChild(tableHeader)
+
+    if (!rows.length) {
+        const emptyTable = document.getElementById('template_results-table__body--empty').content.cloneNode(true)
+        newTable.appendChild(emptyTable)
+    } else {
+        rows.forEach((row) => {
+            if (!!row) {
+                findAll('.collapsible td:not(.col-links', row).forEach(addItemToggleListener)
+                find('.logexpander', row).addEventListener('click',
+                    (evt) => evt.target.parentNode.classList.toggle('expanded'),
+                )
+                newTable.appendChild(row)
+            }
+        })
+    }
+
+    table.replaceWith(newTable)
+}
+
+const renderDerived = () => {
+    const currentFilter = getVisible()
+    possibleFilters.forEach((result) => {
+        const input = document.querySelector(`input[data-test-result="${result}"]`)
+        input.checked = currentFilter.includes(result)
+    })
+}
+
+const bindEvents = () => {
+    const filterColumn = (evt) => {
+        const { target: element } = evt
+        const { testResult } = element.dataset
+
+        doFilter(testResult, element.checked)
+        const collapsedIds = getCollapsedIds()
+        const updated = manager.renderData.tests.map((test) => {
+            return {
+                ...test,
+                collapsed: collapsedIds.includes(test.id),
+            }
+        })
+        manager.setRender(updated)
+        redraw()
+    }
+
+    const header = document.getElementById('environment-header')
+    header.addEventListener('click', () => {
+        const table = document.getElementById('environment')
+        table.classList.toggle('hidden')
+        header.classList.toggle('collapsed')
+    })
+
+    findAll('input[name="filter_checkbox"]').forEach((elem) => {
+        elem.addEventListener('click', filterColumn)
+    })
+
+    findAll('.sortable').forEach((elem) => {
+        elem.addEventListener('click', (evt) => {
+            const { target: element } = evt
+            const { columnType } = element.dataset
+            doSort(columnType)
+            redraw()
+        })
+    })
+
+    document.getElementById('show_all_details').addEventListener('click', () => {
+        manager.allCollapsed = false
+        setCollapsedIds([])
+        redraw()
+    })
+    document.getElementById('hide_all_details').addEventListener('click', () => {
+        manager.allCollapsed = true
+        const allIds = manager.renderData.tests.map((test) => test.id)
+        setCollapsedIds(allIds)
+        redraw()
+    })
+}
+
+const redraw = () => {
+    const { testSubset } = manager
+
+    renderContent(testSubset)
+    renderDerived()
+}
+
+module.exports = {
+    redraw,
+    bindEvents,
+    renderStatic,
+}
+
+},{"./datamanager.js":1,"./dom.js":2,"./filter.js":3,"./sort.js":7,"./storage.js":8}],6:[function(require,module,exports){
+class MediaViewer {
+    constructor(assets) {
+        this.assets = assets
+        this.index = 0
+    }
+
+    nextActive() {
+        this.index = this.index === this.assets.length - 1 ? 0 : this.index + 1
+        return [this.activeFile, this.index]
+    }
+
+    prevActive() {
+        this.index = this.index === 0 ? this.assets.length - 1 : this.index -1
+        return [this.activeFile, this.index]
+    }
+
+    get currentIndex() {
+        return this.index
+    }
+
+    get activeFile() {
+        return this.assets[this.index]
+    }
+}
+
+
+const setup = (resultBody, assets) => {
+    if (!assets.length) {
+        resultBody.querySelector('.media').classList.add('hidden')
+        return
+    }
+
+    const mediaViewer = new MediaViewer(assets)
+    const container = resultBody.querySelector('.media-container')
+    const leftArrow = resultBody.querySelector('.media-container__nav--left')
+    const rightArrow = resultBody.querySelector('.media-container__nav--right')
+    const mediaName = resultBody.querySelector('.media__name')
+    const counter = resultBody.querySelector('.media__counter')
+    const imageEl = resultBody.querySelector('img')
+    const sourceEl = resultBody.querySelector('source')
+    const videoEl = resultBody.querySelector('video')
+
+    const setImg = (media, index) => {
+        if (media?.format_type === 'image') {
+            imageEl.src = media.path
+
+            imageEl.classList.remove('hidden')
+            videoEl.classList.add('hidden')
+        } else if (media?.format_type === 'video') {
+            sourceEl.src = media.path
+
+            videoEl.classList.remove('hidden')
+            imageEl.classList.add('hidden')
+        }
+
+        mediaName.innerText = media?.name
+        counter.innerText = `${index + 1} / ${assets.length}`
+    }
+    setImg(mediaViewer.activeFile, mediaViewer.currentIndex)
+
+    const moveLeft = () => {
+        const [media, index] = mediaViewer.prevActive()
+        setImg(media, index)
+    }
+    const doRight = () => {
+        const [media, index] = mediaViewer.nextActive()
+        setImg(media, index)
+    }
+    const openImg = () => {
+        window.open(mediaViewer.activeFile.path, '_blank')
+    }
+    if (assets.length === 1) {
+        container.classList.add('media-container--fullscreen')
+    } else {
+        leftArrow.addEventListener('click', moveLeft)
+        rightArrow.addEventListener('click', doRight)
+    }
+    imageEl.addEventListener('click', openImg)
+}
+
+module.exports = {
+    setup,
+}
+
+},{}],7:[function(require,module,exports){
+const { manager } = require('./datamanager.js')
+const storageModule = require('./storage.js')
+
+const genericSort = (list, key, ascending, customOrder) => {
+    let sorted
+    if (customOrder) {
+        sorted = list.sort((a, b) => {
+            const aValue = a.result.toLowerCase()
+            const bValue = b.result.toLowerCase()
+
+            const aIndex = customOrder.findIndex((item) => item.toLowerCase() === aValue)
+            const bIndex = customOrder.findIndex((item) => item.toLowerCase() === bValue)
+
+            // Compare the indices to determine the sort order
+            return aIndex - bIndex
+        })
+    } else {
+        sorted = list.sort((a, b) => a[key] === b[key] ? 0 : a[key] > b[key] ? 1 : -1)
+    }
+
+    if (ascending) {
+        sorted.reverse()
+    }
+    return sorted
+}
+
+const durationSort = (list, ascending) => {
+    const parseDuration = (duration) => {
+        if (duration.includes(':')) {
+            // If it's in the format "HH:mm:ss"
+            const [hours, minutes, seconds] = duration.split(':').map(Number)
+            return (hours * 3600 + minutes * 60 + seconds) * 1000
+        } else {
+            // If it's in the format "nnn ms"
+            return parseInt(duration)
+        }
+    }
+    const sorted = list.sort((a, b) => parseDuration(a['duration']) - parseDuration(b['duration']))
+    if (ascending) {
+        sorted.reverse()
+    }
+    return sorted
+}
+
+const doInitSort = () => {
+    const type = storageModule.getSort(manager.initialSort)
+    const ascending = storageModule.getSortDirection()
+    const list = manager.testSubset
+    const initialOrder = ['Error', 'Failed', 'Rerun', 'XFailed', 'XPassed', 'Skipped', 'Passed']
+
+    storageModule.setSort(type)
+    storageModule.setSortDirection(ascending)
+
+    if (type?.toLowerCase() === 'original') {
+        manager.setRender(list)
+    } else {
+        let sortedList
+        switch (type) {
+        case 'duration':
+            sortedList = durationSort(list, ascending)
+            break
+        case 'result':
+            sortedList = genericSort(list, type, ascending, initialOrder)
+            break
+        default:
+            sortedList = genericSort(list, type, ascending)
+            break
+        }
+        manager.setRender(sortedList)
+    }
+}
+
+const doSort = (type, skipDirection) => {
+    const newSortType = storageModule.getSort(manager.initialSort) !== type
+    const currentAsc = storageModule.getSortDirection()
+    let ascending
+    if (skipDirection) {
+        ascending = currentAsc
+    } else {
+        ascending = newSortType ? false : !currentAsc
+    }
+    storageModule.setSort(type)
+    storageModule.setSortDirection(ascending)
+
+    const list = manager.testSubset
+    const sortedList = type === 'duration' ? durationSort(list, ascending) : genericSort(list, type, ascending)
+    manager.setRender(sortedList)
+}
+
+module.exports = {
+    doInitSort,
+    doSort,
+}
+
+},{"./datamanager.js":1,"./storage.js":8}],8:[function(require,module,exports){
+const possibleFilters = [
+    'passed',
+    'skipped',
+    'failed',
+    'error',
+    'xfailed',
+    'xpassed',
+    'rerun',
+]
+
+const getVisible = () => {
+    const url = new URL(window.location.href)
+    const settings = new URLSearchParams(url.search).get('visible')
+    const lower = (item) => {
+        const lowerItem = item.toLowerCase()
+        if (possibleFilters.includes(lowerItem)) {
+            return lowerItem
+        }
+        return null
+    }
+    return settings === null ?
+        possibleFilters :
+        [...new Set(settings?.split(',').map(lower).filter((item) => item))]
+}
+
+const hideCategory = (categoryToHide) => {
+    const url = new URL(window.location.href)
+    const visibleParams = new URLSearchParams(url.search).get('visible')
+    const currentVisible = visibleParams ? visibleParams.split(',') : [...possibleFilters]
+    const settings = [...new Set(currentVisible)].filter((f) => f !== categoryToHide).join(',')
+
+    url.searchParams.set('visible', settings)
+    window.history.pushState({}, null, unescape(url.href))
+}
+
+const showCategory = (categoryToShow) => {
+    if (typeof window === 'undefined') {
+        return
+    }
+    const url = new URL(window.location.href)
+    const currentVisible = new URLSearchParams(url.search).get('visible')?.split(',').filter(Boolean) ||
+        [...possibleFilters]
+    const settings = [...new Set([categoryToShow, ...currentVisible])]
+    const noFilter = possibleFilters.length === settings.length || !settings.length
+
+    noFilter ? url.searchParams.delete('visible') : url.searchParams.set('visible', settings.join(','))
+    window.history.pushState({}, null, unescape(url.href))
+}
+
+const getSort = (initialSort) => {
+    const url = new URL(window.location.href)
+    let sort = new URLSearchParams(url.search).get('sort')
+    if (!sort) {
+        sort = initialSort || 'result'
+    }
+    return sort
+}
+
+const setSort = (type) => {
+    const url = new URL(window.location.href)
+    url.searchParams.set('sort', type)
+    window.history.pushState({}, null, unescape(url.href))
+}
+
+const getCollapsedCategory = (renderCollapsed) => {
+    let categories
+    if (typeof window !== 'undefined') {
+        const url = new URL(window.location.href)
+        const collapsedItems = new URLSearchParams(url.search).get('collapsed')
+        switch (true) {
+        case !renderCollapsed && collapsedItems === null:
+            categories = ['passed']
+            break
+        case collapsedItems?.length === 0 || /^["']{2}$/.test(collapsedItems):
+            categories = []
+            break
+        case /^all$/.test(collapsedItems) || collapsedItems === null && /^all$/.test(renderCollapsed):
+            categories = [...possibleFilters]
+            break
+        default:
+            categories = collapsedItems?.split(',').map((item) => item.toLowerCase()) || renderCollapsed
+            break
+        }
+    } else {
+        categories = []
+    }
+    return categories
+}
+
+const getSortDirection = () => JSON.parse(sessionStorage.getItem('sortAsc')) || false
+const setSortDirection = (ascending) => sessionStorage.setItem('sortAsc', ascending)
+
+const getCollapsedIds = () => JSON.parse(sessionStorage.getItem('collapsedIds')) || []
+const setCollapsedIds = (list) => sessionStorage.setItem('collapsedIds', JSON.stringify(list))
+
+module.exports = {
+    getVisible,
+    hideCategory,
+    showCategory,
+    getCollapsedIds,
+    setCollapsedIds,
+    getSort,
+    setSort,
+    getSortDirection,
+    setSortDirection,
+    getCollapsedCategory,
+    possibleFilters,
+}
+
+},{}]},{},[4]);
+    </script>
+  </footer>
+</html>

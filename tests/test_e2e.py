@@ -1,13 +1,4 @@
-"""
-============================================
-End-to-End Hybrid Test Module
-============================================
-Hybrid tests combining UI and API operations.
-Validates data consistency between UI and API layers.
 
-SCENARIO 1 (UI → API): Create note in UI, verify via API
-SCENARIO 2 (API → UI): Delete note via API, verify in UI
-"""
 
 import time
 import pytest
